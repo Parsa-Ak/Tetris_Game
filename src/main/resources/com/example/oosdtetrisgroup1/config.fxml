@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<StackPane alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minWidth="600.0" styleClass="menu-root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.oosdtetrisgroup1.controller.ConfigController">
+    <Label alignment="TOP_CENTER" prefHeight="27.0" prefWidth="630.0" styleClass="splash-title" text="Configuration" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.hgrow="ALWAYS" GridPane.valignment="CENTER" GridPane.vgrow="NEVER">
+        <font>
+            <Font name="System Bold" size="18.0" />
+        </font>
+    </Label>
+
+    <GridPane hgap="10.0" vgap="15.0">
+       <rowConstraints>
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" />
+       </rowConstraints>
+       <columnConstraints>
+          <ColumnConstraints />
+          <ColumnConstraints halignment="LEFT" hgrow="ALWAYS" minWidth="10.0" prefWidth="100.0" />
+          <ColumnConstraints halignment="CENTER" hgrow="ALWAYS" minWidth="10.0" prefWidth="100.0" />
+          <ColumnConstraints halignment="LEFT" minWidth="5.0" prefWidth="35.0" />
+       </columnConstraints>
+       <children>
+
+
+           <Label text="Field Width (No of cells):" GridPane.columnIndex="1" GridPane.rowIndex="1">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <Slider fx:id="fieldWidth" majorTickUnit="1.0" max="15.0" min="5.0" minorTickCount="0" onMouseClicked="#onFieldWidthChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+           <Label fx:id="fieldWidthValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+
+           <Label text="Field Height (No of cells)" GridPane.columnIndex="1" GridPane.rowIndex="2">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <Slider fx:id="fieldHeight" majorTickUnit="1.0" max="30.0" min="15.0" minorTickCount="0" onMouseClicked="#onFieldHeightChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+           <Label fx:id="fieldHeightValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+
+           <Label text="Game Level:" GridPane.columnIndex="1" GridPane.rowIndex="3">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <Slider fx:id="gameLevel" majorTickUnit="1.0" max="10.0" min="1.0" minorTickCount="0" onMouseClicked="#onGameLevelChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+           <Label fx:id="gameLevelValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+
+           <Label text="Music (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="4">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <CheckBox fx:id="music" onAction="#onMusicToggle" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+           <Label fx:id="musicValue" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="4" />
+
+           <Label text="Sound Effect (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="5">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <CheckBox fx:id="soundEffect" onAction="#onSoundToggle" GridPane.columnIndex="2" GridPane.rowIndex="5" />
+           <Label fx:id="soundEffectValue" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="5" />
+
+           <Label text="AI Play (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="6">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <CheckBox fx:id="aiPlay" onAction="#onAiToggle" GridPane.columnIndex="2" GridPane.rowIndex="6" />
+           <Label fx:id="aiPlayValue" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="6" />
+
+           <Label text="Extended Mode (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="7">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <CheckBox fx:id="extendedMode" onAction="#onExtendedModeToggle" GridPane.columnIndex="2" GridPane.rowIndex="7" />
+           <Label fx:id="extendedModeValue" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="7" />
+
+       </children>
+    </GridPane>
+
+    <Button alignment="BOTTOM_CENTER" contentDisplay="CENTER" defaultButton="true" maxWidth="1.7976931348623157E308" onAction="#onBack" text="Back" GridPane.columnIndex="2" GridPane.rowIndex="8" StackPane.alignment="BOTTOM_CENTER" />
+</StackPane>

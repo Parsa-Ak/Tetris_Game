@@ -1,5 +1,6 @@
 package com.example.oosdtetrisgroup1;
 
+import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Application;
@@ -19,20 +20,18 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-public class TetrisApplication extends Application {
-    private static final double SPLASH_SECONDS = 3;
-    private static final double CRAWL_WIDTH = 320;
-    private static final double CRAWL_HEIGHT = 200;
-    private static final double APP_HEIGHT = 800;
-    private static final double APP_WIDTH = 600;
+import static com.example.oosdtetrisgroup1.Constants.*;
 
-    private static final String[] GROUP_1_NAMES = {
-            "Diego Rojas - Documentation Lead", "Kiran Kandoth - Systems Analyst", "Parsa Akbarikhalilabad - Team Lead", "Wayne Mather - Lead Programmer"
-    };
+public class TetrisApplication extends Application {
 
     @Override
     public void start(Stage stage) {
-       showSplashScreen(stage);
+        SceneManager.init(stage);
+        if (getParameters().getUnnamed().contains("--no-splash")) {
+            showMainStage(stage);
+        } else {
+            showSplashScreen(stage);
+        }
     }
 
     private void showSplashScreen(Stage stage) {
@@ -42,7 +41,7 @@ public class TetrisApplication extends Application {
         namesBox.setAlignment(Pos.CENTER);
         namesBox.setPrefWidth(CRAWL_WIDTH);
         namesBox.setLayoutY(CRAWL_HEIGHT);
-        Label title = new Label("Tetris - Group 1");
+        Label title = new Label(APP_TITLE);
         title.setStyle("-fx-font-size: 18; -fx-font-weight: bold;");
         title.setTextFill(randomColor());
         namesBox.getChildren().add(title);
@@ -78,14 +77,7 @@ public class TetrisApplication extends Application {
     }
 
     private void showMainStage(Stage stage) {
-        try {
-            FXMLLoader fxmlLoader = new FXMLLoader(TetrisApplication.class.getResource("tetris-view.fxml"));
-            Scene scene = new Scene(fxmlLoader.load(), APP_WIDTH, APP_HEIGHT);
-            stage.setTitle("Tetris - Group 1");
-            stage.setScene(scene);
-            stage.show();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        SceneManager.show("main.fxml", APP_TITLE);
+        stage.show();
     }
 }

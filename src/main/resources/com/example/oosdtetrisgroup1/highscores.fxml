@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<StackPane prefHeight="360" prefWidth="480" styleClass="menu-root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.example.oosdtetrisgroup1.controller.HighScoresController">
+    <VBox alignment="CENTER" spacing="16">
+        <padding>
+            <Insets bottom="20" left="20" right="20" top="20" />
+        </padding>
+        <Label styleClass="splash-title" text="High Scores">
+         <font>
+            <Font name="System Bold" size="18.0" />
+         </font></Label>
+
+        <TableView fx:id="highScores" prefWidth="300" prefHeight="260">
+            <columns>
+                <TableColumn fx:id="rankColumn" text="Rank" prefWidth="70"/>
+                <TableColumn fx:id="nameColumn" text="Name" prefWidth="110"/>
+                <TableColumn fx:id="scoreColumn" text="Score" prefWidth="110"/>
+            </columns>
+        </TableView>
+
+        <Button alignment="BOTTOM_CENTER" contentDisplay="CENTER" defaultButton="true" maxWidth="1.7976931348623157E308" text="Back" onAction="#onBack" />
+    </VBox>
+</StackPane>
