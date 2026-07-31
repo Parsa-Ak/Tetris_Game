@@ -14,6 +14,11 @@ Run the app (uses the `javafx-maven-plugin` default-cli execution configured in 
 mvnw clean javafx:run
 ```
 
+Or to suppress the splash screen:
+```
+mvnw clean javafx:run "-Djavafx.args=--no-splash"
+```
+
 Build a self-contained runnable image (bundles JRE + JavaFX via jlink — needed because `java -jar` does NOT work on the plain `mvn package` jar: it has no manifest Main-Class and JavaFX isn't on the classpath):
 ```
 mvnw clean javafx:jlink

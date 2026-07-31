@@ -4,4 +4,8 @@ module com.example.oosdtetrisgroup1 {
 
     opens com.example.oosdtetrisgroup1 to javafx.fxml;
     exports com.example.oosdtetrisgroup1;
+    exports com.example.oosdtetrisgroup1.controller;
+    opens com.example.oosdtetrisgroup1.controller to javafx.fxml;
+    exports com.example.oosdtetrisgroup1.model;
+    opens com.example.oosdtetrisgroup1.model to javafx.fxml;
 }

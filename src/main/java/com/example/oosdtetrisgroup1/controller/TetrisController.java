@@ -1,4 +1,4 @@
-package com.example.oosdtetrisgroup1;
+package com.example.oosdtetrisgroup1.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

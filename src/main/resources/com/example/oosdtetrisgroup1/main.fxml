@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.scene.control.Button?>
+<?import com.example.oosdtetrisgroup1.Constants ?>
+
+<VBox alignment="CENTER" spacing="20.0"
+      xmlns="http://javafx.com/javafx/17.0.12"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.oosdtetrisgroup1.controller.MainController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+    <Label text="Main Menu">
+      <font>
+         <Font name="System Bold" size="18.0" />
+      </font></Label>
+
+    <Button defaultButton="true" text="Play" onAction="#onPlay">
+        <prefWidth>
+            <Constants fx:constant="BUTTON_WIDTH"/>
+        </prefWidth>
+    </Button>
+
+    <Button text="Configuration" onAction="#onConfig">
+        <prefWidth>
+            <Constants fx:constant="BUTTON_WIDTH"/>
+        </prefWidth>
+    </Button>
+
+    <Button text="High Scores" onAction="#onHighScores">
+        <prefWidth>
+            <Constants fx:constant="BUTTON_WIDTH"/>
+        </prefWidth>
+    </Button>
+
+    <Button cancelButton="true" text="Exit" onAction="#onExitApp">
+        <prefWidth>
+            <Constants fx:constant="BUTTON_WIDTH"/>
+        </prefWidth>
+    </Button>
+
+    <Label text="Authors: Group 1">
+      <font>
+         <Font size="7.0" />
+      </font></Label>
+</VBox>
