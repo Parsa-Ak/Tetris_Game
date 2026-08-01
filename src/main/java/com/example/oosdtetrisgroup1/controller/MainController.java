@@ -17,7 +17,7 @@ public class MainController {
 
     @FXML
     private void onPlay(ActionEvent actionEvent) {
-
+        SceneManager.show("tetris.fxml", Constants.APP_TITLE);
     }
 
 
