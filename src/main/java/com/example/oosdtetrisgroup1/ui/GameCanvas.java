@@ -31,33 +31,54 @@ public class GameCanvas extends Canvas {
         GraphicsContext gc = getGraphicsContext2D();
         Board board = game.getBoard();
 
+        gc.setFill(Color.rgb(27, 27, 47));
+        gc.fillRect(0, 0, getWidth(), getHeight());
+
+        gc.setStroke(Color.rgb(255, 255, 255, 0.05));
+        for (int r = 0; r <= board.getHeight(); r++) {
+            gc.strokeLine(0, r * TILE_SIZE, getWidth(), r * TILE_SIZE);
+        }
+        for (int c = 0; c <= board.getWidth(); c++) {
+            gc.strokeLine(c * TILE_SIZE, 0, c * TILE_SIZE, getHeight());
+        }
+
         for (int r = 0; r < board.getHeight(); r++) {
             for (int c = 0; c < board.getWidth(); c++) {
                 int cellVal = board.getCell(r, c);
-                var colour = Color.GRAY;
-                if(cellVal > 0) {
+                if (cellVal > 0) {
                     var type = TetronimoFactory.generate(tetronimoTypes[cellVal - 1]);
-                    colour = type.getColor();
+                    drawBlock(gc, c, r, type.getColor());
                 }
-                gc.setFill(colour);
-                gc.fillRect(c * TILE_SIZE, r * TILE_SIZE, TILE_SIZE - 1, TILE_SIZE - 1);
             }
         }
 
         Tetronimo piece = game.getCurrentPiece();
         if (piece != null) {
-            gc.setFill(piece.getColor());
             int[][] m = piece.getBlocks();
             for (int r = 0; r < m.length; r++) {
                 for (int c = 0; c < m[r].length; c++) {
                     if (m[r][c] != 0) {
-                        gc.fillRect((game.getPieceX() + c) * TILE_SIZE,
-                                (game.getPieceY() + r) * TILE_SIZE,
-                                TILE_SIZE - 1, TILE_SIZE - 1);
+                        drawBlock(gc, game.getPieceX() + c, game.getPieceY() + r, piece.getColor());
                     }
                 }
             }
         }
+    }
+
+    private void drawBlock(GraphicsContext gc, int col, int row, Color color) {
+        double x = col * TILE_SIZE;
+        double y = row * TILE_SIZE;
+        double size = TILE_SIZE - 2;
+
+        gc.setFill(color);
+        gc.fillRoundRect(x + 1, y + 1, size, size, 6, 6);
+
+        gc.setFill(Color.rgb(255, 255, 255, 0.35));
+        gc.fillRoundRect(x + 1, y + 1, size, size * 0.4, 6, 6);
+
+        gc.setStroke(color.darker());
+        gc.setLineWidth(1);
+        gc.strokeRoundRect(x + 1, y + 1, size, size, 6, 6);
     }
 
 }

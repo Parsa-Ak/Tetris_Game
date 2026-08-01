@@ -1,0 +1,143 @@
+.root {
+    -fx-background-color: linear-gradient(to bottom right, #0f0c29, #302b63, #24243e);
+    -fx-font-family: "Consolas", monospace;
+}
+
+.label {
+    -fx-text-fill: #e6e6f0;
+}
+
+.splash-title, .game-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(108,99,255,0.8), 20, 0.4, 0, 0);
+}
+
+.hint-text {
+    -fx-text-fill: #6f6f96;
+    -fx-font-size: 11px;
+}
+
+.button {
+    -fx-background-color: linear-gradient(to bottom, #6c63ff, #4b42d6);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 6, 0.2, 0, 2);
+}
+
+.button:hover {
+    -fx-background-color: linear-gradient(to bottom, #7d75ff, #5a51e8);
+}
+
+.button:armed {
+    -fx-background-color: #4038c2;
+}
+
+.button:default {
+    -fx-background-color: linear-gradient(to bottom, #00c9a7, #009e88);
+}
+
+.table-view {
+    -fx-background-color: rgba(255,255,255,0.06);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(255,255,255,0.15);
+    -fx-border-radius: 8;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: rgba(255,255,255,0.08);
+    -fx-background-radius: 8 8 0 0;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .label {
+    -fx-text-fill: #e6e6f0;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e6e6f0;
+    -fx-table-cell-border-color: rgba(255,255,255,0.08);
+}
+
+.table-row-cell:odd {
+    -fx-background-color: rgba(255,255,255,0.03);
+}
+
+.table-row-cell:selected {
+    -fx-background-color: rgba(108,99,255,0.4);
+}
+
+.table-cell {
+    -fx-text-fill: #e6e6f0;
+}
+
+.slider .track {
+    -fx-background-color: rgba(255,255,255,0.15);
+    -fx-background-radius: 4;
+}
+
+.slider .thumb {
+    -fx-background-color: #6c63ff;
+}
+
+.check-box .box {
+    -fx-background-color: rgba(255,255,255,0.08);
+    -fx-border-color: rgba(255,255,255,0.3);
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: white;
+}
+
+.check-box:selected .box {
+    -fx-background-color: #6c63ff;
+}
+
+.canvas-frame {
+    -fx-background-color: #1b1b2f;
+    -fx-background-radius: 10;
+    -fx-border-color: #6c63ff;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-padding: 8;
+    -fx-effect: dropshadow(gaussian, rgba(108,99,255,0.5), 25, 0.3, 0, 0);
+}
+
+.score-panel {
+    -fx-background-color: rgba(255,255,255,0.06);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255,255,255,0.15);
+    -fx-border-radius: 10;
+    -fx-padding: 24 28;
+    -fx-min-width: 150;
+}
+
+.panel-heading {
+    -fx-text-fill: #9b9bd4;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.score-value {
+    -fx-text-fill: white;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+.status-label {
+    -fx-text-fill: #ff5f6d;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
