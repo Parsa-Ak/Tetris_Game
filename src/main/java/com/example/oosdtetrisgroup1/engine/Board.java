@@ -2,25 +2,37 @@ package com.example.oosdtetrisgroup1.engine;
 
 import com.example.oosdtetrisgroup1.model.Tetronimo;
 
+/// This represents the tetris playing board
+/// it is a grid of rows and columns
 public class Board {
 
     private final int width;
     private final int height;
     private final int[][] grid;
 
-    public Board(int width, int height) {
-        this.width = width;
-        this.height = height;
-        this.grid = new int[height][width];
+    /// Create a new board for the tetris game
+    ///
+    /// @param totalColumns The width of the board
+    /// @param totalHeight  The height of the board
+    public Board(int totalHeight, int totalColumns) {
+        this.width = totalColumns;
+        this.height = totalHeight;
+        this.grid = new int[totalHeight][totalColumns];
     }
 
-    public boolean isValidPosition(Tetronimo piece, int x, int y) {
-        int[][] m = piece.getBlocks();
-        for (int r = 0; r < m.length; r++) {
-            for (int c = 0; c < m[r].length; c++) {
-                if (m[r][c] != 0) {
-                    int targetX = x + c;
-                    int targetY = y + r;
+    /// This method validates if the given piece can be placed at
+    ///
+    /// @param piece        The piece to test
+    /// @param wantedRow    The row to place into
+    /// @param wantedColumn The column to place into
+    /// @return True if piece can be placed, false otherwise
+    public boolean isValidPosition(Tetronimo piece, int wantedRow, int wantedColumn) {
+        int[][] blocks = piece.getBlocks();
+        for (int row = 0; row < blocks.length; row++) {
+            for (int column = 0; column < blocks[row].length; column++) {
+                if (blocks[row][column] != 0) {
+                    int targetX = wantedRow + column;
+                    int targetY = wantedColumn + row;
 
                     if (targetX < 0 || targetX >= width || targetY >= height) {
                         return false;
@@ -34,44 +46,78 @@ public class Board {
         return true;
     }
 
-    public void lockPiece(Tetronimo piece, int x, int y) {
-        int[][] m = piece.getBlocks();
-        for (int r = 0; r < m.length; r++) {
-            for (int c = 0; c < m[r].length; c++) {
-                if (m[r][c] != 0 && (y + r) >= 0) {
-                    grid[y + r][x + c] = piece.getId();
+    /// Lock the given piece at the specified row and column
+    ///
+    /// @param piece
+    /// @param wantedRow
+    /// @param wantedColumn
+    public void lockPiece(Tetronimo piece, int wantedRow, int wantedColumn) {
+        int[][] blocks = piece.getBlocks();
+        for (int row = 0; row < blocks.length; row++) {
+            for (int column = 0; column < blocks[row].length; column++) {
+                if (blocks[row][column] != 0 && (wantedColumn + row) >= 0) {
+                    grid[wantedColumn + row][wantedRow + column] = piece.getId();
                 }
             }
         }
     }
 
+    /// Search for any lines that are full and clear them from the playing grid
+    ///
+    /// @return the number of lines cleared
     public int clearFullLines() {
         int linesCleared = 0;
-        for (int r = height - 1; r >= 0; r--) {
-            if (isLineFull(r)) {
-                linesCleared++;
-                shiftDownFrom(r);
-                r++; // Check same index again after shift
+        for (int row = height - 1; row >= 0; row -= 1) {
+            if (isLineFull(row)) {
+                linesCleared += 1;
+                shiftDownFrom(row);
+                row += 1; // Check same index again after shift
             }
         }
         return linesCleared;
     }
 
+    /// Check if the given row is full
+    ///
+    /// @param row the row number to check
+    /// @return True if full, false otherwise
     private boolean isLineFull(int row) {
-        for (int c = 0; c < width; c++) {
-            if (grid[row][c] == 0) return false;
+        for (int column = 0; column < width; column++) {
+            if (grid[row][column] == 0) return false;
         }
         return true;
     }
 
+    /// Shift the pieces down from the given row
+    ///
+    /// @param row The row to shift down
     private void shiftDownFrom(int row) {
-        for (int y = row; y > 0; y--) {
-            System.arraycopy(grid[y - 1], 0, grid[y], 0, width);
+        for (int currentRow = row; currentRow > 0; currentRow -= 1) {
+            System.arraycopy(grid[currentRow - 1], 0, grid[currentRow], 0, width);
         }
         grid[0] = new int[width];
     }
 
-    public int getCell(int r, int c) { return grid[r][c]; }
-    public int getWidth() { return width; }
-    public int getHeight() { return height; }
+    /// Get the cell at the given row and column
+    ///
+    /// @param row    The row to fetch
+    /// @param column The column to fetch
+    /// @return The value of the piece in the given row. -1 if no piece and the ordinal for the TetronimoType for non-empty
+    public int getCell(int row, int column) {
+        return grid[row][column];
+    }
+
+    /// Get the width of the board
+    ///
+    /// @return The width of the board
+    public int getWidth() {
+        return width;
+    }
+
+    /// Get the height of the board
+    ///
+    /// @return The height of the board
+    public int getHeight() {
+        return height;
+    }
 }

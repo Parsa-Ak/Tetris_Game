@@ -6,6 +6,8 @@ import com.example.oosdtetrisgroup1.util.TetronimoFactory;
 
 import java.util.Random;
 
+/// This is the Tetris game logic. It controls the game is not
+/// dependent on any UI code for it to work
 public class Game {
 
     private final Random rnd = new Random();
@@ -16,62 +18,105 @@ public class Game {
     private boolean gameOver;
     private int score;
 
+    /// Create a board with the given width and height
+    ///
+    /// @param width  The width of the board
+    /// @param height The height of the board
     public Game(int width, int height) {
-        this.board = new Board(width,height);
+        this.board = new Board(height, width);
         this.spawnPiece();
     }
 
+    /// Spawn a new piece inside the board
     public void spawnPiece() {
         var values = TetronimoType.values();
-        var idx = rnd.nextInt(0,values.length);
+        var idx = rnd.nextInt(0, values.length);
         var type = values[idx];
         this.currentPiece = TetronimoFactory.generate(type);
         this.pieceX = 3;
         this.pieceY = 0;
 
-        if(!board.isValidPosition(currentPiece, pieceX,pieceY)) {
+        if (!board.isValidPosition(currentPiece, pieceX, pieceY)) {
             gameOver = true;
         }
     }
 
+    /// A tick represents a frame of the game
     public void tick() {
-        if(gameOver) return;
+        if (gameOver) return;
 
-        if(board.isValidPosition(currentPiece, pieceX,pieceY+1)) {
+        if (board.isValidPosition(currentPiece, pieceX, pieceY + 1)) {
             pieceY++;
         } else {
-            board.lockPiece(currentPiece,pieceX,pieceY);
+            board.lockPiece(currentPiece, pieceX, pieceY);
             int cleared = board.clearFullLines();
-            score += cleared*100;
+            score += cleared * 100;
             spawnPiece();
         }
     }
 
+    /// Move the current piece to the left
     public void moveLeft() {
-        if(!gameOver && board.isValidPosition(currentPiece,pieceX-1,pieceY)) {
+        if (!gameOver && board.isValidPosition(currentPiece, pieceX - 1, pieceY)) {
             pieceX -= 1;
         }
     }
 
+    /// Move the current piece to the right
     public void moveRight() {
-        if(!gameOver && board.isValidPosition(currentPiece,pieceX+1,pieceY)) {
+        if (!gameOver && board.isValidPosition(currentPiece, pieceX + 1, pieceY)) {
             pieceX += 1;
         }
     }
 
+    /// Rotate the current piece
     public void rotate() {
-        if(gameOver) return;
-        if(currentPiece.getType() == TetronimoType.O) return;
+        if (gameOver) return;
+        if (currentPiece.getType() == TetronimoType.O) return;
         Tetronimo rotated = currentPiece.rotate();
-        if(board.isValidPosition(rotated,pieceX,pieceY)) {
+        if (board.isValidPosition(rotated, pieceX, pieceY)) {
             currentPiece = rotated;
         }
     }
 
-    public Board getBoard() { return board; }
-    public Tetronimo getCurrentPiece() { return currentPiece; }
-    public int getPieceX() { return pieceX; }
-    public int getPieceY() { return pieceY; }
-    public int getScore() { return score; }
-    public boolean isGameOver() { return gameOver; }
+    /// Get the current board
+    ///
+    /// @return An instance of the board for this game
+    public Board getBoard() {
+        return board;
+    }
+
+    /// Get the current piece being played
+    ///
+    /// @return A tetronimo of the current piece being played
+    public Tetronimo getCurrentPiece() {
+        return currentPiece;
+    }
+
+    /// Get the X coordinate of the piece (the row)
+    /// /// @return The x coordinate of the current piece
+    public int getPieceX() {
+        return pieceX;
+    }
+
+    /// Get the Y coordinat of the piece (the column)
+    ///
+    /// @return The y coordinate of the current piece
+    public int getPieceY() {
+        return pieceY;
+    }
+
+    /// Get the current users score
+    ///
+    /// @return The score for the current user
+    public int getScore() {
+        return score;
+    }
+
+    /// Check if the game is over
+    ///
+    /// @return true if the game has ended, false otherwise
+    public boolean isGameOver() {
+        return gameOver;
+    }
 }

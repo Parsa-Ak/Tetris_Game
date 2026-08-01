@@ -13,13 +13,16 @@ import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+/**
+ * Controller for the tetris view (The Game)
+ */
 public class TetrisController {
 
     private static final long NORMAL_TICK_NANOS = 500_000_000L;
     private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
 
-    private TetrisConfiguration configuration;
-    private Game game;
+    private final TetrisConfiguration configuration;
+    private final Game game;
     private long lastTick = 0;
     private boolean softDropping = false;
 
@@ -38,6 +41,9 @@ public class TetrisController {
     }
 
     @FXML
+    /**
+     * Ensure the canvas is setup and our animation has started appropriately
+     */
     public void initialize() {
         canvas.setFocusTraversable(true);
         canvas.requestFocus();
@@ -63,7 +69,9 @@ public class TetrisController {
             case RIGHT -> game.moveRight();
             case DOWN -> softDropping = true;
             case UP -> game.rotate();
-            default -> { return; }
+            default -> {
+                return;
+            }
         }
         event.consume();
         render();

@@ -5,7 +5,6 @@ import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -19,14 +18,24 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-
 import static com.example.oosdtetrisgroup1.Constants.*;
 
+/**
+ * This is the main application the launches
+ * It first shows our splash screen then shows the main screen
+ * after the splash has closed
+ */
 public class TetrisApplication extends Application {
 
+    /// We set the title to a random colour on every start up
+    ///
+    /// @return A new random colour
+    private static Color randomColor() {
+        return Color.color(Math.random(), Math.random(), Math.random());
+    }
+
     @Override
+    // Allow the ability to hide the splash screen if required
     public void start(Stage stage) {
         SceneManager.init(stage);
         if (getParameters().getUnnamed().contains("--no-splash")) {
@@ -36,6 +45,9 @@ public class TetrisApplication extends Application {
         }
     }
 
+    /// Create a nice fancy splash screen with scrolling animation
+    ///
+    /// @param stage The stage in which to render our splash screen into
     private void showSplashScreen(Stage stage) {
         Stage splash = new Stage(StageStyle.UNDECORATED);
 
@@ -72,7 +84,7 @@ public class TetrisApplication extends Application {
 
         TranslateTransition crawl = new TranslateTransition(Duration.seconds(SPLASH_SECONDS), namesBox);
         crawl.setFromY(0);
-        crawl.setToY(-(CRAWL_HEIGHT-20));
+        crawl.setToY(-(CRAWL_HEIGHT - 20));
         crawl.play();
 
         PauseTransition delay = new PauseTransition(Duration.seconds(SPLASH_SECONDS));
@@ -83,10 +95,9 @@ public class TetrisApplication extends Application {
         delay.play();
     }
 
-    private static Color randomColor() {
-        return Color.color(Math.random(), Math.random(), Math.random());
-    }
-
+    /// Show the main screen
+    ///
+    /// @param stage The stage which to make visible after the scene is rendered
     private void showMainStage(Stage stage) {
         SceneManager.show("main.fxml", APP_TITLE);
         stage.show();

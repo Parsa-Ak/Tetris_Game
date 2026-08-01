@@ -11,6 +11,18 @@ import static org.junit.jupiter.api.Assertions.*;
 class BoardTest {
 
     @Test
+    void validateGetWidthReturnsCorrectWidth() {
+        Board board = new Board(5,10);
+        assertEquals(10, board.getWidth());
+    }
+
+    @Test
+    void validateGetHeightReturnsCorrectWidth() {
+        Board board = new Board(5,10);
+        assertEquals(5, board.getHeight());
+    }
+
+    @Test
     void validPositionWithinEmptyBounds() {
         Board board = new Board(5, 5);
         Tetronimo o = TetronimoFactory.generate(TetronimoType.O);

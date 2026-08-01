@@ -11,6 +11,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.input.MouseEvent;
 
+/**
+ * Controller for the configuration view
+ */
 public class ConfigController {
 
     public Slider fieldWidth;
@@ -28,16 +31,18 @@ public class ConfigController {
     public Label aiPlayValue;
     public Label extendedModeValue;
 
-
-    @FXML private TetrisConfiguration Config;
+    @FXML
+    private TetrisConfiguration Config;
 
     public ConfigController() {
         Config = AppContext.getConfig();
     }
 
+    /**
+     * Setup the view and display the current configuration settings
+     */
     public void initialize() {
         UpdateLabelValues();
-
         fieldWidth.setValue(Config.fieldWidth());
         fieldHeight.setValue(Config.fieldHeight());
         gameLevel.setValue(Config.gameLevel());
@@ -46,11 +51,15 @@ public class ConfigController {
         aiPlay.selectedProperty().setValue(Config.aiPlay());
         extendedMode.selectedProperty().setValue(Config.extendedMode());
     }
+
     @FXML
     public void onBack() {
         SceneManager.show("main.fxml", Constants.APP_TITLE);
     }
 
+    /**
+     * Update the config with new values
+     */
     private void SetConfig() {
         AppContext.setConfig(new TetrisConfiguration(
                 (int) fieldWidth.getValue(),
@@ -65,7 +74,9 @@ public class ConfigController {
         this.UpdateLabelValues();
     }
 
-
+    /**
+     * Update the labels in the view to match the current configuration
+     */
     private void UpdateLabelValues() {
         fieldWidthValue.textProperty().setValue(String.valueOf(Config.fieldWidth()));
         fieldHeightValue.textProperty().setValue(String.valueOf(Config.fieldHeight()));

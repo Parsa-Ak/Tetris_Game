@@ -11,6 +11,9 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
+/**
+ * Controller for the highscores view
+ */
 public class HighScoresController {
 
     @FXML
@@ -23,6 +26,9 @@ public class HighScoresController {
     private TableColumn<HighScoreRecord, Integer> scoreColumn;
 
     @FXML
+    /**
+     * Setup the view with the current high scores in the system
+     */
     private void initialize() {
         nameColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().name()));
         scoreColumn.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().score()).asObject());
@@ -33,6 +39,8 @@ public class HighScoresController {
                 setText(empty ? null : String.valueOf(getIndex() + 1));
             }
         });
+
+        // generate random high scores. NOTE: this will stay constant for the life of the application
         highScores.getItems().setAll(HighScoreFactory.generate(10));
     }
 

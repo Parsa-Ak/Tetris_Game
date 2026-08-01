@@ -6,17 +6,22 @@ import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
 import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.TetronimoFactory;
-import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
+/**
+ * This is our custom canvas that we use to render the game
+ * It allows us to abstract some of the complexity away from our controller
+ *
+ */
 public class GameCanvas extends Canvas {
 
     private static final int TILE_SIZE = 30;
     private TetronimoType[] tetronimoTypes;
     private boolean isInitialised = false;
 
+    /// Setup the heigh/width of the playing field
     private void initialize() {
         var config = AppContext.getConfig();
         this.setWidth(config.fieldWidth() * TILE_SIZE);
@@ -25,47 +30,78 @@ public class GameCanvas extends Canvas {
         this.isInitialised = true;
     }
 
+    /// Render the current frame of the game
+    ///
+    /// @param game The game instance to render
     public void render(Game game) {
-        if(!isInitialised) initialize();
+        if (!isInitialised) initialize();
 
         GraphicsContext gc = getGraphicsContext2D();
-        Board board = game.getBoard();
-
         gc.setFill(Color.rgb(27, 27, 47));
         gc.fillRect(0, 0, getWidth(), getHeight());
-
         gc.setStroke(Color.rgb(255, 255, 255, 0.05));
-        for (int r = 0; r <= board.getHeight(); r++) {
-            gc.strokeLine(0, r * TILE_SIZE, getWidth(), r * TILE_SIZE);
-        }
-        for (int c = 0; c <= board.getWidth(); c++) {
-            gc.strokeLine(c * TILE_SIZE, 0, c * TILE_SIZE, getHeight());
-        }
 
-        for (int r = 0; r < board.getHeight(); r++) {
-            for (int c = 0; c < board.getWidth(); c++) {
-                int cellVal = board.getCell(r, c);
-                if (cellVal > 0) {
-                    var type = TetronimoFactory.generate(tetronimoTypes[cellVal - 1]);
-                    drawBlock(gc, c, r, type.getColor());
-                }
-            }
-        }
+        Board board = game.getBoard();
 
+        DrawGridLines(board, gc);
+        DrawGameFrame(board, gc);
+        DrawCurrentPieceFrame(game, gc);
+    }
+
+    /// Draw the current playing piece for this frame of the game
+    ///
+    /// @param game The current game object for which to draw
+    /// @param gc   The brush to use for drawing the blocks
+    private void DrawCurrentPieceFrame(Game game, GraphicsContext gc) {
         Tetronimo piece = game.getCurrentPiece();
         if (piece != null) {
-            int[][] m = piece.getBlocks();
-            for (int r = 0; r < m.length; r++) {
-                for (int c = 0; c < m[r].length; c++) {
-                    if (m[r][c] != 0) {
-                        drawBlock(gc, game.getPieceX() + c, game.getPieceY() + r, piece.getColor());
+            int[][] blocks = piece.getBlocks();
+            for (int row = 0; row < blocks.length; row++) {
+                for (int column = 0; column < blocks[row].length; column++) {
+                    if (blocks[row][column] != 0) {
+                        drawBlock(gc, game.getPieceY() + row, game.getPieceX() + column, piece.getColor());
                     }
                 }
             }
         }
     }
 
-    private void drawBlock(GraphicsContext gc, int col, int row, Color color) {
+    /// Draw the board of all the locked pieces for this frame
+    ///
+    /// @param board The current board for which to draw
+    /// @param gc    The brush to use for drawing the blocks
+    private void DrawGameFrame(Board board, GraphicsContext gc) {
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int column = 0; column < board.getWidth(); column++) {
+                int cellVal = board.getCell(row, column);
+                if (cellVal > 0) {
+                    var type = TetronimoFactory.generate(tetronimoTypes[cellVal - 1]);
+                    drawBlock(gc, row, column, type.getColor());
+                }
+            }
+        }
+    }
+
+    /// Draw grid lines in the playing field to assist the user when playing the game
+    ///
+    /// @param board The current board for which to draw
+    /// @param gc    The brush to use for drawing the blocks
+    private void DrawGridLines(Board board, GraphicsContext gc) {
+        for (int row = 0; row <= board.getHeight(); row++) {
+            gc.strokeLine(0, row * TILE_SIZE, getWidth(), row * TILE_SIZE);
+        }
+        for (int column = 0; column <= board.getWidth(); column++) {
+            gc.strokeLine(column * TILE_SIZE, 0, column * TILE_SIZE, getHeight());
+        }
+    }
+
+    /// Draw a block into the given row and column with the nominate colour
+    ///
+    /// @param gc    The brush to use for drawing the block
+    /// @param row   The row to place the blocko
+    /// @param col   The column to place the block
+    /// @param color The colour to draw the block
+    private void drawBlock(GraphicsContext gc, int row, int col, Color color) {
         double x = col * TILE_SIZE;
         double y = row * TILE_SIZE;
         double size = TILE_SIZE - 2;
