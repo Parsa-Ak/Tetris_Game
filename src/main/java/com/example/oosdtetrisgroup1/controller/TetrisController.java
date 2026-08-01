@@ -6,6 +6,7 @@ import com.example.oosdtetrisgroup1.ui.GameCanvas;
 import com.example.oosdtetrisgroup1.util.AppContext;
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.input.KeyEvent;
 
 public class TetrisController {
@@ -17,6 +18,12 @@ public class TetrisController {
     @FXML
     private GameCanvas canvas;
 
+    @FXML
+    private Label scoreLabel;
+
+    @FXML
+    private Label statusLabel;
+
     public TetrisController() {
         configuration = AppContext.getConfig();
         game = new Game(configuration.fieldWidth(), configuration.fieldHeight());
@@ -26,14 +33,14 @@ public class TetrisController {
     public void initialize() {
         canvas.setFocusTraversable(true);
         canvas.requestFocus();
-        canvas.render(game);
+        render();
 
         new AnimationTimer() {
             @Override
             public void handle(long now) {
                 if (now - lastTick >= 500_000_000L) {
                     game.tick();
-                    canvas.render(game);
+                    render();
                     lastTick = now;
                 }
             }
@@ -49,6 +56,12 @@ public class TetrisController {
             case UP -> game.rotate();
             default -> { return; }
         }
+        render();
+    }
+
+    private void render() {
         canvas.render(game);
+        scoreLabel.setText(String.valueOf(game.getScore()));
+        statusLabel.setText(game.isGameOver() ? "GAME OVER" : "");
     }
 }
