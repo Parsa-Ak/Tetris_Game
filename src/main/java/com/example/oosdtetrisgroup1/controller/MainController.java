@@ -6,9 +6,12 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 
+/**
+ * Controller for the main view
+ */
 public class MainController {
     @FXML
-    private int BUTTON_WIDTH = 150;
+    private final int BUTTON_WIDTH = 150;
 
     @FXML
     private void onExitApp(ActionEvent actionEvent) {
@@ -17,9 +20,8 @@ public class MainController {
 
     @FXML
     private void onPlay(ActionEvent actionEvent) {
-
+        SceneManager.show("tetris.fxml", Constants.APP_TITLE);
     }
-
 
     @FXML
     private void onHighScores(ActionEvent actionEvent) {

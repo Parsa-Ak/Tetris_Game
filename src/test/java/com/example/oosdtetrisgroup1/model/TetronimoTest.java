@@ -1,0 +1,59 @@
+package com.example.oosdtetrisgroup1.model;
+
+import com.example.oosdtetrisgroup1.enums.TetronimoType;
+import javafx.scene.paint.Color;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TetronimoTest {
+
+    @Test
+    void idIsOrdinalPlusOne() {
+        assertEquals(1, new Tetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1}}).getId());
+        assertEquals(4, new Tetronimo(TetronimoType.O, Color.YELLOW, new int[][]{{1}}).getId());
+        assertEquals(7, new Tetronimo(TetronimoType.Z, Color.RED, new int[][]{{1}}).getId());
+    }
+
+    @Test
+    void rotateProducesClockwiseRotationOfBlocks() {
+        int[][] j = {{1, 0, 0}, {1, 1, 1}, {0, 0, 0}};
+        Tetronimo piece = new Tetronimo(TetronimoType.J, Color.BLUE, j);
+
+        Tetronimo rotated = piece.rotate();
+
+        int[][] expected = {{0, 1, 1}, {0, 1, 0}, {0, 1, 0}};
+        assertArrayEquals(expected, rotated.getBlocks());
+    }
+
+    @Test
+    void rotateDoesNotMutateOriginalPiece() {
+        int[][] j = {{1, 0, 0}, {1, 1, 1}, {0, 0, 0}};
+        Tetronimo piece = new Tetronimo(TetronimoType.J, Color.BLUE, j);
+
+        piece.rotate();
+
+        assertArrayEquals(j, piece.getBlocks());
+    }
+
+    @Test
+    void rotatePreservesTypeAndColor() {
+        Tetronimo piece = new Tetronimo(TetronimoType.T, Color.PURPLE,
+                new int[][]{{0, 1, 0}, {1, 1, 1}, {0, 0, 0}});
+
+        Tetronimo rotated = piece.rotate();
+
+        assertEquals(TetronimoType.T, rotated.getType());
+        assertEquals(Color.PURPLE, rotated.getColor());
+    }
+
+    @Test
+    void fourRotationsReturnToOriginalShape() {
+        int[][] t = {{0, 1, 0}, {1, 1, 1}, {0, 0, 0}};
+        Tetronimo piece = new Tetronimo(TetronimoType.T, Color.PURPLE, t);
+
+        Tetronimo fourTimesRotated = piece.rotate().rotate().rotate().rotate();
+
+        assertArrayEquals(t, fourTimesRotated.getBlocks());
+    }
+}

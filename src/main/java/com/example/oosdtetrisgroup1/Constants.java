@@ -1,15 +1,26 @@
 package com.example.oosdtetrisgroup1;
 
+/***
+ * A class to hold all our constant values
+ */
 public class Constants {
-    public static final double SPLASH_SECONDS = 3;
-    public static final double CRAWL_WIDTH = 320;
-    public static final double CRAWL_HEIGHT = 200;
-    public static final double APP_HEIGHT = 800;
-    public static final double APP_WIDTH = 600;
-    public static final double BUTTON_WIDTH = 200;
-    public static final String APP_TITLE = "Tetris - Group 1";
-    public static final String RESOURCE_PATH = "com.example.oosdtetrisgroup1/com.example.oosdtetrisgroup1";
 
+    /// How long will the splash screen be active for?
+    public static final double SPLASH_SECONDS = 3;
+
+    /// The width of the crawl text
+    public static final double CRAWL_WIDTH = 320;
+
+    /// The height of the crawl text
+    public static final double CRAWL_HEIGHT = 200;
+
+    /// The default button width
+    public static final double BUTTON_WIDTH = 200;
+
+    /// The title of the application
+    public static final String APP_TITLE = "Tetris - Group 1";
+
+    /// The names that make up the users of this game to show on the splash screen
     public static final String[] GROUP_1_NAMES = {
             "Diego Rojas - Documentation Lead", "Kiran Kandoth - Systems Analyst", "Parsa Akbarikhalilabad - Team Lead", "Wayne Mather - Lead Programmer"
     };
