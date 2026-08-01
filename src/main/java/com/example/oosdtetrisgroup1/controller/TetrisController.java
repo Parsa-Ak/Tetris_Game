@@ -10,13 +10,18 @@ import javafx.animation.AnimationTimer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 public class TetrisController {
 
+    private static final long NORMAL_TICK_NANOS = 500_000_000L;
+    private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
+
     private TetrisConfiguration configuration;
     private Game game;
     private long lastTick = 0;
+    private boolean softDropping = false;
 
     @FXML
     private GameCanvas canvas;
@@ -41,7 +46,8 @@ public class TetrisController {
         new AnimationTimer() {
             @Override
             public void handle(long now) {
-                if (now - lastTick >= 500_000_000L) {
+                long interval = softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
+                if (now - lastTick >= interval) {
                     game.tick();
                     render();
                     lastTick = now;
@@ -55,11 +61,20 @@ public class TetrisController {
         switch (event.getCode()) {
             case LEFT -> game.moveLeft();
             case RIGHT -> game.moveRight();
-            case DOWN -> game.tick();
+            case DOWN -> softDropping = true;
             case UP -> game.rotate();
             default -> { return; }
         }
+        event.consume();
         render();
+    }
+
+    @FXML
+    private void handleKeyReleased(KeyEvent event) {
+        if (event.getCode() == KeyCode.DOWN) {
+            softDropping = false;
+            event.consume();
+        }
     }
 
     private void render() {
