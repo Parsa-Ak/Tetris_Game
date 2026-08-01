@@ -14,10 +14,7 @@
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
-    <Label text="Main Menu">
-      <font>
-         <Font name="System Bold" size="18.0" />
-      </font></Label>
+    <Label styleClass="splash-title" text="Main Menu" />
 
     <Button defaultButton="true" text="Play" onAction="#onPlay">
         <prefWidth>
@@ -43,8 +40,5 @@
         </prefWidth>
     </Button>
 
-    <Label text="Authors: Group 1">
-      <font>
-         <Font size="7.0" />
-      </font></Label>
+    <Label styleClass="hint-text" text="Authors: Group 1" />
 </VBox>
