@@ -31,9 +31,18 @@ public class TetrisController {
 
     private final TetrisConfiguration configuration;
     private final Game game;
-    public Button cancelButton;
     private long lastTick = 0;
     private boolean softDropping = false;
+
+    @FXML
+    public Button cancelButton;
+
+    @FXML
+    public Label pauseLabel;
+
+    @FXML
+    public Label pauseHintLabel;
+
 
     @FXML
     private GameCanvas canvas;
@@ -78,6 +87,17 @@ public class TetrisController {
             case RIGHT -> game.moveRight();
             case DOWN -> softDropping = true;
             case UP -> game.rotate();
+            case P -> {
+                if(game.isPaused()) {
+                    pauseLabel.setText("");
+                    pauseHintLabel.setText("");
+                    game.resume();
+                } else {
+                    pauseLabel.setText("PAUSED");
+                    pauseHintLabel.setText("Press P to continue");
+                    game.pause();
+                }
+            }
             default -> {
                 return;
             }

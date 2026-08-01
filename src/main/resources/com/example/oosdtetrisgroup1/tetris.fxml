@@ -25,6 +25,9 @@
                 <Label styleClass="panel-heading" text="SCORE" />
                 <Label fx:id="scoreLabel" styleClass="score-value" text="0" />
                 <Label fx:id="statusLabel" styleClass="status-label" />
+
+                <Label fx:id="pauseLabel" styleClass="pause-label"/>
+                <Label fx:id="pauseHintLabel" styleClass="hint-text" wrapText="true" textAlignment="CENTER"/>
             </VBox>
         </HBox>
 

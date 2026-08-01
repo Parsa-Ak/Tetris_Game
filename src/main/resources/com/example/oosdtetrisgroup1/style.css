@@ -161,3 +161,9 @@
     -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
+
+.pause-label {
+    -fx-text-fill: #ffce54;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}

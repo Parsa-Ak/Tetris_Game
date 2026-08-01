@@ -121,11 +121,18 @@ public class Game {
         return gameOver;
     }
 
+    /// Pause the game
     public void pause() {
         isPaused = true;
     }
 
+    /// Is the game paused?
+    /// @return true when paused, false otherwise
+    public boolean isPaused() { return isPaused; }
+
+    /// Resume the game
     public void resume() {
         isPaused = false;
     }
+
 }
