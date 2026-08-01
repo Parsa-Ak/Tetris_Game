@@ -18,7 +18,6 @@ import javafx.scene.paint.Color;
 public class GameCanvas extends Canvas {
 
     private static final int TILE_SIZE = 30;
-    private TetronimoType[] tetronimoTypes;
     private boolean isInitialised = false;
 
     /// Setup the heigh/width of the playing field
@@ -26,7 +25,6 @@ public class GameCanvas extends Canvas {
         var config = AppContext.getConfig();
         this.setWidth(config.fieldWidth() * TILE_SIZE);
         this.setHeight(config.fieldHeight() * TILE_SIZE);
-        this.tetronimoTypes = TetronimoType.values();
         this.isInitialised = true;
     }
 
@@ -75,8 +73,7 @@ public class GameCanvas extends Canvas {
             for (int column = 0; column < board.getWidth(); column++) {
                 int cellVal = board.getCell(row, column);
                 if (cellVal > 0) {
-                    var type = TetronimoFactory.generate(tetronimoTypes[cellVal - 1]);
-                    drawBlock(gc, row, column, type.getColor());
+                    drawBlock(gc, row, column, TetronimoFactory.getColour(cellVal));
                 }
             }
         }
