@@ -1,6 +1,7 @@
 package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
+import com.example.oosdtetrisgroup1.TetrisApplication;
 import com.example.oosdtetrisgroup1.engine.Game;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
 import com.example.oosdtetrisgroup1.ui.GameCanvas;
@@ -9,9 +10,16 @@ import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.animation.AnimationTimer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 /**
  * Controller for the tetris view (The Game)
@@ -23,6 +31,7 @@ public class TetrisController {
 
     private final TetrisConfiguration configuration;
     private final Game game;
+    public Button cancelButton;
     private long lastTick = 0;
     private boolean softDropping = false;
 
@@ -93,6 +102,41 @@ public class TetrisController {
 
     @FXML
     private void onBack(ActionEvent actionEvent) {
-        SceneManager.show("main.fxml", Constants.APP_TITLE);
+        game.pause();
+        try {
+            FXMLLoader loader = new FXMLLoader(TetrisApplication.class.getResource("quitgame.fxml"));
+            Parent root = loader.load();
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("Confirmation");
+
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner((Stage) cancelButton.getScene().getWindow());
+            dialogStage.initStyle(StageStyle.TRANSPARENT);
+            Scene scene = new Scene(root);
+            scene.setFill(null);
+            scene.getStylesheets().add(TetrisApplication.class.getResource("style.css").toExternalForm());
+            dialogStage.setScene(scene);
+
+            // thanks to AI, it seems that trying to centre
+            root.applyCss();
+            root.layout();
+            double dialogWidth = root.prefWidth(-1);
+            double dialogHeight = root.prefHeight(-1);
+
+            var buttonBounds = cancelButton.localToScreen(cancelButton.getBoundsInLocal());
+            dialogStage.setX(buttonBounds.getMinX() + buttonBounds.getWidth() / 2 - dialogWidth / 2);
+            dialogStage.setY(buttonBounds.getMinY() - dialogHeight - 10);
+
+            dialogStage.showAndWait();
+
+            QuitGameController controller = loader.getController();
+            if(controller.isConfirmed()) {
+                SceneManager.show("main.fxml", Constants.APP_TITLE);
+            } else {
+                game.resume();
+            }
+        } catch (Exception e) {
+        }
     }
 }
