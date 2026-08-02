@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 /***
  * This represents a Tetronimo piece on the board
  */
-public abstract class Tetronimo {
+public abstract class Tetronimo implements TetronimoShape {
 
     private final TetronimoType tetronimoType;
     private final Color color;
@@ -26,6 +26,7 @@ public abstract class Tetronimo {
     /// Get the blocks for this tetronimo
     ///
     /// @return A 2d-array of the blocks for this piece
+    @Override
     public int[][] getBlocks() {
         return this.blocks;
     }
@@ -33,6 +34,7 @@ public abstract class Tetronimo {
     /// Get the type of tetronimo this piece represents
     ///
     /// @return The tetronimotype of this piece
+    @Override
     public TetronimoType getType() {
         return this.tetronimoType;
     }
@@ -41,6 +43,7 @@ public abstract class Tetronimo {
     /// The board uses this to set the row/column to this number
     ///
     /// @return The number for this piece
+    @Override
     public int getId() {
         return this.tetronimoType.ordinal() + 1;
     }
@@ -51,6 +54,7 @@ public abstract class Tetronimo {
     /// It returns a new piece so this piece is not tainted with. That way the board
     /// can rotate a piece and confirm it will fit. If not it does not have to swap out
     /// the current piece with the new cloned copy
+    @Override
     public Tetronimo rotate() {
         int rows = blocks.length;
         int cols = blocks[0].length;
@@ -74,6 +78,7 @@ public abstract class Tetronimo {
     /// Get the colour of this piece
     ///
     /// @return Returns the colour of this piece
+    @Override
     public Color getColor() {
         return this.color;
     }
