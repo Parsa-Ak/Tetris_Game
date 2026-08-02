@@ -1,6 +1,6 @@
 package com.example.oosdtetrisgroup1.engine;
 
-import com.example.oosdtetrisgroup1.model.Tetronimo;
+import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 
 /// This represents the tetris playing board
 /// it is a grid of rows and columns
@@ -26,7 +26,7 @@ public class Board {
     /// @param wantedRow    The row to place into
     /// @param wantedColumn The column to place into
     /// @return True if piece can be placed, false otherwise
-    public boolean isValidPosition(Tetronimo piece, int wantedRow, int wantedColumn) {
+    public boolean isValidPosition(TetronimoShape piece, int wantedRow, int wantedColumn) {
         int[][] blocks = piece.getBlocks();
         for (int row = 0; row < blocks.length; row++) {
             for (int column = 0; column < blocks[row].length; column++) {
@@ -51,7 +51,7 @@ public class Board {
     /// @param piece
     /// @param wantedRow
     /// @param wantedColumn
-    public void lockPiece(Tetronimo piece, int wantedRow, int wantedColumn) {
+    public void lockPiece(TetronimoShape piece, int wantedRow, int wantedColumn) {
         int[][] blocks = piece.getBlocks();
         for (int row = 0; row < blocks.length; row++) {
             for (int column = 0; column < blocks[row].length; column++) {

@@ -1,6 +1,7 @@
 package com.example.oosdtetrisgroup1.engine;
 
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
+import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
 import com.example.oosdtetrisgroup1.util.TetronimoFactory;
 
@@ -12,7 +13,7 @@ public class Game {
 
     private final Random rnd = new Random();
     private final Board board;
-    private Tetronimo currentPiece;
+    private TetronimoShape currentPiece;
     private int pieceX;
     private int pieceY;
     private boolean gameOver;
@@ -74,7 +75,7 @@ public class Game {
     public void rotate() {
         if (gameOver) return;
         if (currentPiece.getType() == TetronimoType.O) return;
-        Tetronimo rotated = currentPiece.rotate();
+        TetronimoShape rotated = currentPiece.rotate();
         if (board.isValidPosition(rotated, pieceX, pieceY)) {
             currentPiece = rotated;
         }
@@ -90,7 +91,7 @@ public class Game {
     /// Get the current piece being played
     ///
     /// @return A tetronimo of the current piece being played
-    public Tetronimo getCurrentPiece() {
+    public TetronimoShape getCurrentPiece() {
         return currentPiece;
     }
 

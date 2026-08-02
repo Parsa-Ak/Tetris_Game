@@ -3,6 +3,7 @@ package com.example.oosdtetrisgroup1.ui;
 import com.example.oosdtetrisgroup1.engine.Board;
 import com.example.oosdtetrisgroup1.engine.Game;
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
+import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
 import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.TetronimoFactory;
@@ -51,7 +52,7 @@ public class GameCanvas extends Canvas {
     /// @param game The current game object for which to draw
     /// @param gc   The brush to use for drawing the blocks
     private void DrawCurrentPieceFrame(Game game, GraphicsContext gc) {
-        Tetronimo piece = game.getCurrentPiece();
+        TetronimoShape piece = game.getCurrentPiece();
         if (piece != null) {
             int[][] blocks = piece.getBlocks();
             for (int row = 0; row < blocks.length; row++) {

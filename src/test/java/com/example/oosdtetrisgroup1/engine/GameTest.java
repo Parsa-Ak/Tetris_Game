@@ -1,6 +1,7 @@
 package com.example.oosdtetrisgroup1.engine;
 
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
+import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
 import com.example.oosdtetrisgroup1.model.TestTetronimo;
 import org.junit.jupiter.api.Test;
@@ -138,7 +139,7 @@ class GameTest {
     @Test
     void rotateIsNoOpForOPiece() {
         Game game = gameWithPiece(TetronimoType.O, 20, 20);
-        Tetronimo before = game.getCurrentPiece();
+        TetronimoShape before = game.getCurrentPiece();
 
         game.rotate();
 
