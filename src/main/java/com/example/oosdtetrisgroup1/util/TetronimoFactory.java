@@ -20,4 +20,17 @@ public class TetronimoFactory {
             case I -> new IShape();
         };
     }
+
+    public static Color getColour(int cellVal) {
+        return switch(cellVal -1) {
+            case 0 -> OShape.DefaultColor;
+            case 1 -> LShape.DefaultColor;
+            case 2 -> JShape.DefaultColor;
+            case 3 -> TShape.DefaultColor;
+            case 4 -> SShape.DefaultColor;
+            case 5 -> ZShape.DefaultColor;
+            case 6 -> IShape.DefaultColor;
+            default -> Color.WHITE;
+        };
+    }
 }

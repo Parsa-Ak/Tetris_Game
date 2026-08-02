@@ -25,10 +25,13 @@
                 <Label styleClass="panel-heading" text="SCORE" />
                 <Label fx:id="scoreLabel" styleClass="score-value" text="0" />
                 <Label fx:id="statusLabel" styleClass="status-label" />
+
+                <Label fx:id="pauseLabel" styleClass="pause-label"/>
+                <Label fx:id="pauseHintLabel" styleClass="hint-text" wrapText="true" textAlignment="CENTER"/>
             </VBox>
         </HBox>
 
-        <Button text="Back" onAction="#onBack"/>
+        <Button fx:id="cancelButton"  text="Back" onAction="#onBack"/>
         <Label styleClass="hint-text" text="Authors: Group 1" />
     </VBox>
 </StackPane>

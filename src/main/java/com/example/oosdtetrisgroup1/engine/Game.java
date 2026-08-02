@@ -17,6 +17,7 @@ public class Game {
     private int pieceY;
     private boolean gameOver;
     private int score;
+    private boolean isPaused = false;
 
     /// Create a board with the given width and height
     ///
@@ -43,7 +44,7 @@ public class Game {
 
     /// A tick represents a frame of the game
     public void tick() {
-        if (gameOver) return;
+        if (gameOver || isPaused) return;
 
         if (board.isValidPosition(currentPiece, pieceX, pieceY + 1)) {
             pieceY++;
@@ -119,4 +120,19 @@ public class Game {
     public boolean isGameOver() {
         return gameOver;
     }
+
+    /// Pause the game
+    public void pause() {
+        isPaused = true;
+    }
+
+    /// Is the game paused?
+    /// @return true when paused, false otherwise
+    public boolean isPaused() { return isPaused; }
+
+    /// Resume the game
+    public void resume() {
+        isPaused = false;
+    }
+
 }
