@@ -7,10 +7,19 @@ public class SShape extends Tetronimo {
     public static final Color DefaultColor = Color.GREEN;
 
     public SShape() {
-        super(TetronimoType.S, DefaultColor, new int[][] {
+        this(new int[][] {
                 {0, 1, 1},
                 {1, 1, 0},
                 {0, 0, 0}
         });
+    }
+
+    private SShape(int[][] blocks) {
+        super(TetronimoType.S, DefaultColor, blocks);
+    }
+
+    @Override
+    protected Tetronimo withBlocks(int[][] blocks) {
+        return new SShape(blocks);
     }
 }

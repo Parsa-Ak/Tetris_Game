@@ -10,15 +10,15 @@ class TetronimoTest {
 
     @Test
     void idIsOrdinalPlusOne() {
-        assertEquals(1, new Tetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1}}).getId());
-        assertEquals(4, new Tetronimo(TetronimoType.O, Color.YELLOW, new int[][]{{1}}).getId());
-        assertEquals(7, new Tetronimo(TetronimoType.Z, Color.RED, new int[][]{{1}}).getId());
+        assertEquals(1, new TestTetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1}}).getId());
+        assertEquals(4, new TestTetronimo(TetronimoType.O, Color.YELLOW, new int[][]{{1}}).getId());
+        assertEquals(7, new TestTetronimo(TetronimoType.Z, Color.RED, new int[][]{{1}}).getId());
     }
 
     @Test
     void rotateProducesClockwiseRotationOfBlocks() {
         int[][] j = {{1, 0, 0}, {1, 1, 1}, {0, 0, 0}};
-        Tetronimo piece = new Tetronimo(TetronimoType.J, Color.BLUE, j);
+        Tetronimo piece = new TestTetronimo(TetronimoType.J, Color.BLUE, j);
 
         Tetronimo rotated = piece.rotate();
 
@@ -29,7 +29,7 @@ class TetronimoTest {
     @Test
     void rotateDoesNotMutateOriginalPiece() {
         int[][] j = {{1, 0, 0}, {1, 1, 1}, {0, 0, 0}};
-        Tetronimo piece = new Tetronimo(TetronimoType.J, Color.BLUE, j);
+        Tetronimo piece = new TestTetronimo(TetronimoType.J, Color.BLUE, j);
 
         piece.rotate();
 
@@ -38,7 +38,7 @@ class TetronimoTest {
 
     @Test
     void rotatePreservesTypeAndColor() {
-        Tetronimo piece = new Tetronimo(TetronimoType.T, Color.PURPLE,
+        Tetronimo piece = new TestTetronimo(TetronimoType.T, Color.PURPLE,
                 new int[][]{{0, 1, 0}, {1, 1, 1}, {0, 0, 0}});
 
         Tetronimo rotated = piece.rotate();
@@ -50,7 +50,7 @@ class TetronimoTest {
     @Test
     void fourRotationsReturnToOriginalShape() {
         int[][] t = {{0, 1, 0}, {1, 1, 1}, {0, 0, 0}};
-        Tetronimo piece = new Tetronimo(TetronimoType.T, Color.PURPLE, t);
+        Tetronimo piece = new TestTetronimo(TetronimoType.T, Color.PURPLE, t);
 
         Tetronimo fourTimesRotated = piece.rotate().rotate().rotate().rotate();
 

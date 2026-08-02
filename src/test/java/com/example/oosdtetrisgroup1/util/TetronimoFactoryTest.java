@@ -30,4 +30,12 @@ class TetronimoFactoryTest {
         Tetronimo i = TetronimoFactory.generate(TetronimoType.I);
         assertArrayEquals(new int[][]{{0, 0, 0, 0}, {1, 1, 1, 1}, {0, 0, 0, 0}, {0, 0, 0, 0}}, i.getBlocks());
     }
+
+    @Test
+    void getColourMatchesThePiecesOwnColorForEveryType() {
+        for (TetronimoType type : TetronimoType.values()) {
+            Tetronimo piece = TetronimoFactory.generate(type);
+            assertEquals(piece.getColor(), TetronimoFactory.getColour(piece.getId()));
+        }
+    }
 }

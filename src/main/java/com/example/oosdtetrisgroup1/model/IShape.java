@@ -7,11 +7,20 @@ public class IShape extends Tetronimo {
     public static final Color DefaultColor = Color.CYAN;
 
     public IShape() {
-        super(TetronimoType.I, DefaultColor, new int[][] {
+        this(new int[][] {
                 {0, 0, 0, 0},
                 {1, 1, 1, 1},
                 {0, 0, 0, 0},
                 {0, 0, 0, 0}
         });
+    }
+
+    private IShape(int[][] blocks) {
+        super(TetronimoType.I, DefaultColor, blocks);
+    }
+
+    @Override
+    protected Tetronimo withBlocks(int[][] blocks) {
+        return new IShape(blocks);
     }
 }

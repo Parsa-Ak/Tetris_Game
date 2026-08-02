@@ -22,15 +22,20 @@ public class TetronimoFactory {
     }
 
     public static Color getColour(int cellVal) {
-        return switch(cellVal -1) {
-            case 0 -> OShape.DefaultColor;
-            case 1 -> LShape.DefaultColor;
-            case 2 -> JShape.DefaultColor;
-            case 3 -> TShape.DefaultColor;
-            case 4 -> SShape.DefaultColor;
-            case 5 -> ZShape.DefaultColor;
-            case 6 -> IShape.DefaultColor;
-            default -> Color.WHITE;
+        int index = cellVal - 1;
+        TetronimoType[] types = TetronimoType.values();
+        if (index < 0 || index >= types.length) {
+            return Color.WHITE;
+        }
+
+        return switch (types[index]) {
+            case O -> OShape.DefaultColor;
+            case L -> LShape.DefaultColor;
+            case J -> JShape.DefaultColor;
+            case T -> TShape.DefaultColor;
+            case S -> SShape.DefaultColor;
+            case Z -> ZShape.DefaultColor;
+            case I -> IShape.DefaultColor;
         };
     }
 }

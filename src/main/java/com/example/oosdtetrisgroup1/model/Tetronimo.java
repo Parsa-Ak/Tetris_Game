@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 /***
  * This represents a Tetronimo piece on the board
  */
-public class Tetronimo {
+public abstract class Tetronimo {
 
     private final TetronimoType tetronimoType;
     private final Color color;
@@ -17,7 +17,7 @@ public class Tetronimo {
     /// @param tetronimoType The type of tetronimo this is
     /// @param color         The colour for this tetronimo
     /// @param blocks        The blocks that make up this tetronimo. This is a 4x4 grid where a 0 means no block and a 1 means there is a block
-    public Tetronimo(TetronimoType tetronimoType, Color color, int[][] blocks) {
+    protected Tetronimo(TetronimoType tetronimoType, Color color, int[][] blocks) {
         this.tetronimoType = tetronimoType;
         this.color = color;
         this.blocks = blocks;
@@ -62,8 +62,14 @@ public class Tetronimo {
             }
         }
 
-        return new Tetronimo(this.tetronimoType, this.color, rotated);
+        return withBlocks(rotated);
     }
+
+    /// Create a new instance of this same shape with different blocks
+    ///
+    /// @param blocks The blocks for the new instance
+    /// @return A new instance of the concrete shape subclass
+    protected abstract Tetronimo withBlocks(int[][] blocks);
 
     /// Get the colour of this piece
     ///
