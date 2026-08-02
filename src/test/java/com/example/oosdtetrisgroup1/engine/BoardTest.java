@@ -2,6 +2,7 @@ package com.example.oosdtetrisgroup1.engine;
 
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
+import com.example.oosdtetrisgroup1.model.TestTetronimo;
 import com.example.oosdtetrisgroup1.util.TetronimoFactory;
 import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
@@ -91,7 +92,7 @@ class BoardTest {
     @Test
     void clearFullLinesReturnsZeroWhenNoLineIsFull() {
         Board board = new Board(3, 3);
-        Tetronimo pair = new Tetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1, 1, 0}});
+        Tetronimo pair = new TestTetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1, 1, 0}});
         board.lockPiece(pair, 0, 2);
         assertEquals(0, board.clearFullLines());
         assertEquals(pair.getId(), board.getCell(2, 0));
@@ -101,7 +102,7 @@ class BoardTest {
     @Test
     void clearFullLinesRemovesSingleCompletedLine() {
         Board board = new Board(3, 3);
-        Tetronimo bar = new Tetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1, 1, 1}});
+        Tetronimo bar = new TestTetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1, 1, 1}});
         board.lockPiece(bar, 0, 2);
 
         assertEquals(1, board.clearFullLines());
@@ -115,8 +116,8 @@ class BoardTest {
     @Test
     void clearFullLinesShiftsRemainingRowsDown() {
         Board board = new Board(3, 3);
-        Tetronimo dot = new Tetronimo(TetronimoType.J, Color.BLUE, new int[][]{{1, 0, 0}});
-        Tetronimo bar = new Tetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1, 1, 1}});
+        Tetronimo dot = new TestTetronimo(TetronimoType.J, Color.BLUE, new int[][]{{1, 0, 0}});
+        Tetronimo bar = new TestTetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1, 1, 1}});
         board.lockPiece(dot, 0, 0);
         board.lockPiece(bar, 0, 2);
 
@@ -129,7 +130,7 @@ class BoardTest {
     @Test
     void clearFullLinesRemovesMultipleCompletedLines() {
         Board board = new Board(3, 3);
-        Tetronimo bar = new Tetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1, 1, 1}});
+        Tetronimo bar = new TestTetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1, 1, 1}});
         board.lockPiece(bar, 0, 1);
         board.lockPiece(bar, 0, 2);
 

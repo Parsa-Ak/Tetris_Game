@@ -7,10 +7,19 @@ public class  TShape extends Tetronimo {
     public static final Color DefaultColor = Color.PURPLE;
 
     public TShape() {
-        super(TetronimoType.T, DefaultColor, new int[][] {
+        this(new int[][] {
                 {0, 1, 0},
                 {1, 1, 1},
                 {0, 0, 0}
         });
+    }
+
+    private TShape(int[][] blocks) {
+        super(TetronimoType.T, DefaultColor, blocks);
+    }
+
+    @Override
+    protected Tetronimo withBlocks(int[][] blocks) {
+        return new TShape(blocks);
     }
 }

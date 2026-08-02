@@ -1,7 +1,9 @@
 package com.example.oosdtetrisgroup1.engine;
 
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
+import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
+import com.example.oosdtetrisgroup1.model.TestTetronimo;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -81,7 +83,7 @@ class GameTest {
         Game game = gameWithPiece(TetronimoType.O, 5, 2);
         Board board = game.getBoard();
         // Fill everything except the two columns the incoming O piece will occupy (3,4).
-        Tetronimo filler = new Tetronimo(TetronimoType.I, javafx.scene.paint.Color.CYAN, new int[][]{{1, 1, 1}});
+        Tetronimo filler = new TestTetronimo(TetronimoType.I, javafx.scene.paint.Color.CYAN, new int[][]{{1, 1, 1}});
         board.lockPiece(filler, 0, 0);
         board.lockPiece(filler, 0, 1);
 
@@ -137,7 +139,7 @@ class GameTest {
     @Test
     void rotateIsNoOpForOPiece() {
         Game game = gameWithPiece(TetronimoType.O, 20, 20);
-        Tetronimo before = game.getCurrentPiece();
+        TetronimoShape before = game.getCurrentPiece();
 
         game.rotate();
 

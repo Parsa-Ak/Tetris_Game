@@ -7,10 +7,19 @@ public class OShape extends Tetronimo {
     public static final Color DefaultColor = Color.YELLOW;
 
     public OShape() {
-        super(TetronimoType.O, DefaultColor, new int[][] {
+        this(new int[][] {
                 {1, 1},
                 {1, 1}
         });
+    }
+
+    private OShape(int[][] blocks) {
+        super(TetronimoType.O, DefaultColor, blocks);
+    }
+
+    @Override
+    protected Tetronimo withBlocks(int[][] blocks) {
+        return new OShape(blocks);
     }
 }
 

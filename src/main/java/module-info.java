@@ -10,4 +10,6 @@ module com.example.oosdtetrisgroup1 {
     exports com.example.oosdtetrisgroup1.model;
     opens com.example.oosdtetrisgroup1.model to javafx.fxml;
     opens com.example.oosdtetrisgroup1.ui to javafx.fxml;
+    exports com.example.oosdtetrisgroup1.interfaces;
+    opens com.example.oosdtetrisgroup1.interfaces to javafx.fxml;
 }

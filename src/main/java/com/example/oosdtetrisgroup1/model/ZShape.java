@@ -7,10 +7,19 @@ public class ZShape extends Tetronimo {
     public static final Color DefaultColor = Color.RED;
 
     public ZShape() {
-        super(TetronimoType.Z, DefaultColor, new int[][] {
+        this(new int[][] {
                 {1, 1, 0},
                 {0, 1, 1},
                 {0, 0, 0}
         });
+    }
+
+    private ZShape(int[][] blocks) {
+        super(TetronimoType.Z, DefaultColor, blocks);
+    }
+
+    @Override
+    protected Tetronimo withBlocks(int[][] blocks) {
+        return new ZShape(blocks);
     }
 }
