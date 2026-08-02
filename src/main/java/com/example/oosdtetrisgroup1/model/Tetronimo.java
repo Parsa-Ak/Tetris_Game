@@ -1,6 +1,7 @@
 package com.example.oosdtetrisgroup1.model;
 
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
+import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import javafx.scene.paint.Color;
 
 /***

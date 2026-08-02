@@ -1,4 +1,4 @@
-package com.example.oosdtetrisgroup1.model;
+package com.example.oosdtetrisgroup1.interfaces;
 
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import javafx.scene.paint.Color;
