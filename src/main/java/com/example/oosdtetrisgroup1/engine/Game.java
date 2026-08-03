@@ -4,6 +4,7 @@ import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
 import com.example.oosdtetrisgroup1.util.TetronimoFactory;
+import com.example.oosdtetrisgroup1.util.WallKickTable;
 
 import java.util.Random;
 
@@ -16,6 +17,7 @@ public class Game {
     private TetronimoShape currentPiece;
     private int pieceX;
     private int pieceY;
+    private int rotationState; // 0=spawn, 1=R, 2=2, 3=L; per SRS
     private boolean gameOver;
     private int score;
     private boolean isPaused = false;
@@ -37,6 +39,7 @@ public class Game {
         this.currentPiece = TetronimoFactory.generate(type);
         this.pieceX = 3;
         this.pieceY = 0;
+        this.rotationState = 0;
 
         if (!board.isValidPosition(currentPiece, pieceX, pieceY)) {
             gameOver = true;
@@ -71,13 +74,27 @@ public class Game {
         }
     }
 
-    /// Rotate the current piece
+    /// Rotate the current piece clockwise
+    ///
+    /// Uses the SRS wall kick tables: after rotating, it tries a short sequence
+    /// of offsets (in place first, then nudged) so rotations near walls, the
+    /// floor, or other blocks succeed whenever there's a legal spot for them.
     public void rotate() {
         if (isPaused || gameOver) return;
         if (currentPiece.getType() == TetronimoType.O) return;
+
         TetronimoShape rotated = currentPiece.rotate();
-        if (board.isValidPosition(rotated, pieceX, pieceY)) {
-            currentPiece = rotated;
+        int[][] kicks = WallKickTable.getKicks(currentPiece.getType(), rotationState);
+        for (int[] kick : kicks) {
+            int newX = pieceX + kick[0];
+            int newY = pieceY + kick[1];
+            if (board.isValidPosition(rotated, newX, newY)) {
+                currentPiece = rotated;
+                pieceX = newX;
+                pieceY = newY;
+                rotationState = (rotationState + 1) % 4;
+                return;
+            }
         }
     }
 
