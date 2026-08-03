@@ -98,6 +98,32 @@ class GameTest {
     }
 
     @Test
+    void validateCannotMovePieceLeftWhenGameIsPaused() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        game.pause();
+        game.moveLeft();
+        assertEquals(3, game.getPieceX());
+    }
+
+    @Test
+    void validateCannotMovePieceRightWhenGameIsPaused() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        game.pause();
+        game.moveRight();
+        assertEquals(3, game.getPieceX());
+    }
+
+    @Test
+    void validateCannotRotatePieceWhenGameIsPaused() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        int[][] before = game.getCurrentPiece().getBlocks();
+
+        game.rotate();
+
+        assertTrue(java.util.Arrays.deepEquals(before, game.getCurrentPiece().getBlocks()));
+    }
+
+    @Test
     void moveLeftAndRightShiftPieceWithinBounds() {
         Game game = gameWithPiece(TetronimoType.O, 10, 20);
 

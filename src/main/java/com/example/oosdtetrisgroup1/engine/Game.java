@@ -59,21 +59,21 @@ public class Game {
 
     /// Move the current piece to the left
     public void moveLeft() {
-        if (!gameOver && board.isValidPosition(currentPiece, pieceX - 1, pieceY)) {
+        if (!isPaused && !gameOver && board.isValidPosition(currentPiece, pieceX - 1, pieceY)) {
             pieceX -= 1;
         }
     }
 
     /// Move the current piece to the right
     public void moveRight() {
-        if (!gameOver && board.isValidPosition(currentPiece, pieceX + 1, pieceY)) {
+        if (!isPaused && !gameOver && board.isValidPosition(currentPiece, pieceX + 1, pieceY)) {
             pieceX += 1;
         }
     }
 
     /// Rotate the current piece
     public void rotate() {
-        if (gameOver) return;
+        if (isPaused || gameOver) return;
         if (currentPiece.getType() == TetronimoType.O) return;
         TetronimoShape rotated = currentPiece.rotate();
         if (board.isValidPosition(rotated, pieceX, pieceY)) {
