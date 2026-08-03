@@ -52,6 +52,7 @@ public class TetrisController {
 
     @FXML
     private Label statusLabel;
+    private AnimationTimer timer;
 
     public TetrisController() {
         configuration = AppContext.getConfig();
@@ -67,7 +68,7 @@ public class TetrisController {
         canvas.requestFocus();
         render();
 
-        new AnimationTimer() {
+        timer = new AnimationTimer() {
             @Override
             public void handle(long now) {
                 long interval = softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
@@ -77,7 +78,8 @@ public class TetrisController {
                     lastTick = now;
                 }
             }
-        }.start();
+        };
+        timer.start();
     }
 
     @FXML
@@ -152,6 +154,7 @@ public class TetrisController {
 
             QuitGameController controller = loader.getController();
             if(controller.isConfirmed()) {
+                this.timer.stop();
                 SceneManager.show("main.fxml", Constants.APP_TITLE);
             } else {
                 game.resume();
