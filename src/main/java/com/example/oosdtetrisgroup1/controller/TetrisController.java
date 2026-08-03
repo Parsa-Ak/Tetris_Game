@@ -157,7 +157,7 @@ public class TetrisController {
                 this.timer.stop();
                 SceneManager.show("main.fxml", Constants.APP_TITLE);
             } else {
-                game.resume();
+                canvas.requestFocus();
             }
         } catch (Exception e) {
         }
