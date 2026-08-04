@@ -10,7 +10,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
@@ -70,9 +69,12 @@ public class TetrisApplication extends Application {
         crawlArea.setClip(new Rectangle(CRAWL_WIDTH, CRAWL_HEIGHT));
         crawlArea.getStyleClass().add("crawl-frame");
 
-        StackPane splashRoot = new StackPane(crawlArea);
+        Label footer = new Label(SPLASH_FOOTER);
+
+        VBox splashRoot = new VBox(10, crawlArea, footer);
+        splashRoot.setAlignment(Pos.CENTER);
         splashRoot.setPadding(new Insets(20));
-        Scene splashScene = new Scene(splashRoot, CRAWL_WIDTH + 40, CRAWL_HEIGHT + 40);
+        Scene splashScene = new Scene(splashRoot, CRAWL_WIDTH + 40, CRAWL_HEIGHT + 70);
         splashScene.getStylesheets().add(TetrisApplication.class.getResource("style.css").toExternalForm());
         splash.setScene(splashScene);
         splash.show();

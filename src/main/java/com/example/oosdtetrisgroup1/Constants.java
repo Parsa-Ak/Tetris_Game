@@ -18,7 +18,10 @@ public class Constants {
     public static final double BUTTON_WIDTH = 200;
 
     /// The title of the application
-    public static final String APP_TITLE = "Tetris - Group 1";
+    public static final String APP_TITLE = "Tetris 2026";
+
+    /// Splash Footer
+    public static final String SPLASH_FOOTER = "7010ICT - T2 2026 Cohort - Group 1";
 
     /// The names that make up the users of this game to show on the splash screen
     public static final String[] GROUP_1_NAMES = {
