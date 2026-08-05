@@ -2,9 +2,14 @@ package com.example.oosdtetrisgroup1.engine;
 
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 
+import java.util.Arrays;
+
 /// This represents the tetris playing board
 /// it is a grid of rows and columns
 public class Board {
+
+    /// The value used in the grid to represent an empty cell
+    public static final int EMPTY_CELL = -1;
 
     private final int width;
     private final int height;
@@ -18,6 +23,9 @@ public class Board {
         this.width = totalColumns;
         this.height = totalHeight;
         this.grid = new int[totalHeight][totalColumns];
+        for (int[] row : grid) {
+            Arrays.fill(row, EMPTY_CELL);
+        }
     }
 
     /// This method validates if the given piece can be placed at
@@ -37,7 +45,7 @@ public class Board {
                     if (targetX < 0 || targetX >= width || targetY >= height) {
                         return false;
                     }
-                    if (targetY >= 0 && grid[targetY][targetX] != 0) {
+                    if (targetY >= 0 && grid[targetY][targetX] != EMPTY_CELL) {
                         return false;
                     }
                 }
@@ -83,7 +91,7 @@ public class Board {
     /// @return True if full, false otherwise
     private boolean isLineFull(int row) {
         for (int column = 0; column < width; column++) {
-            if (grid[row][column] == 0) return false;
+            if (grid[row][column] == EMPTY_CELL) return false;
         }
         return true;
     }
@@ -95,7 +103,7 @@ public class Board {
         for (int currentRow = row; currentRow > 0; currentRow -= 1) {
             System.arraycopy(grid[currentRow - 1], 0, grid[currentRow], 0, width);
         }
-        grid[0] = new int[width];
+        Arrays.fill(grid[0], EMPTY_CELL);
     }
 
     /// Get the cell at the given row and column

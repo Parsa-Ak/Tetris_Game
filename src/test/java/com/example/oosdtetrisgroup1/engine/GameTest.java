@@ -2,8 +2,8 @@ package com.example.oosdtetrisgroup1.engine;
 
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
-import com.example.oosdtetrisgroup1.model.Tetronimo;
 import com.example.oosdtetrisgroup1.model.TestTetronimo;
+import com.example.oosdtetrisgroup1.model.Tetronimo;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -92,7 +92,7 @@ class GameTest {
         assertEquals(200, game.getScore());
         for (int r = 0; r < 2; r++) {
             for (int c = 0; c < 5; c++) {
-                assertEquals(0, board.getCell(r, c));
+                assertEquals(Board.EMPTY_CELL, board.getCell(r, c));
             }
         }
     }

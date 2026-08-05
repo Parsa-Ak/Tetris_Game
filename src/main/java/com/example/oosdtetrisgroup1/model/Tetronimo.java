@@ -46,7 +46,7 @@ public abstract class Tetronimo implements TetronimoShape {
     /// @return The number for this piece
     @Override
     public int getId() {
-        return this.tetronimoType.ordinal() + 1;
+        return this.tetronimoType.ordinal();
     }
 
     /// Rotate this shape
