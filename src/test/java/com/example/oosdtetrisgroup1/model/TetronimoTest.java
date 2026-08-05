@@ -9,10 +9,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class TetronimoTest {
 
     @Test
-    void idIsOrdinalPlusOne() {
-        assertEquals(1, new TestTetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1}}).getId());
-        assertEquals(4, new TestTetronimo(TetronimoType.O, Color.YELLOW, new int[][]{{1}}).getId());
-        assertEquals(7, new TestTetronimo(TetronimoType.Z, Color.RED, new int[][]{{1}}).getId());
+    void idIsOrdinal() {
+        assertEquals(0, new TestTetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1}}).getId());
+        assertEquals(1, new TestTetronimo(TetronimoType.J, Color.CYAN, new int[][]{{1}}).getId());
+        assertEquals(2, new TestTetronimo(TetronimoType.L, Color.CYAN, new int[][]{{1}}).getId());
+        assertEquals(3, new TestTetronimo(TetronimoType.O, Color.YELLOW, new int[][]{{1}}).getId());
+        assertEquals(4, new TestTetronimo(TetronimoType.S, Color.CYAN, new int[][]{{1}}).getId());
+        assertEquals(5, new TestTetronimo(TetronimoType.T, Color.CYAN, new int[][]{{1}}).getId());
+        assertEquals(6, new TestTetronimo(TetronimoType.Z, Color.RED, new int[][]{{1}}).getId());
     }
 
     @Test

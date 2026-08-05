@@ -77,7 +77,7 @@ class BoardTest {
         assertEquals(o.getId(), board.getCell(1, 2));
         assertEquals(o.getId(), board.getCell(2, 1));
         assertEquals(o.getId(), board.getCell(2, 2));
-        assertEquals(0, board.getCell(0, 0));
+        assertEquals(Board.EMPTY_CELL, board.getCell(0, 0));
     }
 
     @Test
@@ -96,7 +96,7 @@ class BoardTest {
         board.lockPiece(pair, 0, 2);
         assertEquals(0, board.clearFullLines());
         assertEquals(pair.getId(), board.getCell(2, 0));
-        assertEquals(0, board.getCell(2, 2));
+        assertEquals(Board.EMPTY_CELL, board.getCell(2, 2));
     }
 
     @Test
@@ -108,7 +108,7 @@ class BoardTest {
         assertEquals(1, board.clearFullLines());
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
-                assertEquals(0, board.getCell(r, c));
+                assertEquals(Board.EMPTY_CELL, board.getCell(r, c));
             }
         }
     }
@@ -122,9 +122,9 @@ class BoardTest {
         board.lockPiece(bar, 0, 2);
 
         assertEquals(1, board.clearFullLines());
-        assertEquals(0, board.getCell(0, 0));
+        assertEquals(Board.EMPTY_CELL, board.getCell(0, 0));
         assertEquals(dot.getId(), board.getCell(1, 0));
-        assertEquals(0, board.getCell(2, 0));
+        assertEquals(Board.EMPTY_CELL, board.getCell(2, 0));
     }
 
     @Test
@@ -137,7 +137,7 @@ class BoardTest {
         assertEquals(2, board.clearFullLines());
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
-                assertEquals(0, board.getCell(r, c));
+                assertEquals(Board.EMPTY_CELL, board.getCell(r, c));
             }
         }
     }

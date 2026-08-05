@@ -2,6 +2,7 @@ package com.example.oosdtetrisgroup1.util;
 
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
+import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -9,11 +10,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class TetronimoFactoryTest {
 
     @Test
+    void validateReturnsWhiteWhenInvalidId() {
+        assertEquals(Color.WHITE, TetronimoFactory.getColour(-1));
+        assertEquals(Color.WHITE, TetronimoFactory.getColour(10));
+    }
+    
+    @Test
     void generatesCorrectShapeAndIdForEveryType() {
         for (TetronimoType type : TetronimoType.values()) {
             Tetronimo piece = TetronimoFactory.generate(type);
             assertEquals(type, piece.getType());
-            assertEquals(type.ordinal() + 1, piece.getId());
+            assertEquals(type.ordinal(), piece.getId());
             assertNotNull(piece.getColor());
             assertNotNull(piece.getBlocks());
         }

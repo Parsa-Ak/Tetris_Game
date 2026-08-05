@@ -22,13 +22,12 @@ public class TetronimoFactory {
     }
 
     public static Color getColour(int cellVal) {
-        int index = cellVal - 1;
         TetronimoType[] types = TetronimoType.values();
-        if (index < 0 || index >= types.length) {
+        if (cellVal < 0 || cellVal >= types.length) {
             return Color.WHITE;
         }
 
-        return switch (types[index]) {
+        return switch (types[cellVal]) {
             case O -> OShape.DefaultColor;
             case L -> LShape.DefaultColor;
             case J -> JShape.DefaultColor;

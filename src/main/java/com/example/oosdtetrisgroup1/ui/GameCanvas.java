@@ -73,7 +73,7 @@ public class GameCanvas extends Canvas {
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
                 int cellVal = board.getCell(row, column);
-                if (cellVal > 0) {
+                if (cellVal != Board.EMPTY_CELL) {
                     drawBlock(gc, row, column, TetronimoFactory.getColour(cellVal));
                 }
             }
