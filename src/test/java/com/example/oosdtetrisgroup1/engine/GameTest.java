@@ -188,4 +188,43 @@ class GameTest {
         assertEquals(y, game.getPieceY());
         assertTrue(game.isGameOver());
     }
+
+    @Test
+    void moveLeftReturnsTrueWhenMoved() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        assertTrue(game.moveLeft());
+    }
+
+    @Test
+    void moveLeftReturnsFalseAtLeftEdge() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        for (int i = 0; i < 10; i++) game.moveLeft();
+        assertFalse(game.moveLeft());
+    }
+
+    @Test
+    void tickReturnsMovedWhenPieceJustMovesDown() {
+        Game game = new Game(10, 20);
+        TickResult result = game.tick();
+        assertTrue(result.moved());
+        assertFalse(result.locked());
+    }
+
+    @Test
+    void tickReturnsLinesClearedWhenPieceLocks() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 2);
+        TickResult result = game.tick();
+        assertTrue(result.locked());
+        assertEquals(0, result.linesCleared());
+    }
+
+    @Test
+    void tickIsSilentNoOpWhilePaused() {
+        Game game = new Game(10, 20);
+        game.pause();
+        TickResult result = game.tick();
+        assertFalse(result.moved());
+        assertFalse(result.locked());
+        assertFalse(result.gameOver());
+    }
 }

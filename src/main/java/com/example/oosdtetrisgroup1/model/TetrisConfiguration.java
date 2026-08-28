@@ -28,4 +28,20 @@ public record TetrisConfiguration(
     private TetrisConfiguration() {
         this(10, 20, 1, true, true, false, false);
     }
+
+    /// Copy this configuration with music toggled
+    ///
+    /// @param enableMusic The new value for enableMusic
+    /// @return A new configuration with every other field unchanged
+    public TetrisConfiguration withMusic(boolean enableMusic) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, aiPlay, extendedMode);
+    }
+
+    /// Copy this configuration with sound effects toggled
+    ///
+    /// @param enableSoundEffects The new value for enableSoundEffects
+    /// @return A new configuration with every other field unchanged
+    public TetrisConfiguration withSoundEffects(boolean enableSoundEffects) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, aiPlay, extendedMode);
+    }
 }

@@ -1,25 +1,20 @@
 package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
-import com.example.oosdtetrisgroup1.TetrisApplication;
 import com.example.oosdtetrisgroup1.engine.Game;
+import com.example.oosdtetrisgroup1.enums.SoundEvent;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
 import com.example.oosdtetrisgroup1.ui.GameCanvas;
 import com.example.oosdtetrisgroup1.util.AppContext;
+import com.example.oosdtetrisgroup1.util.AudioEngine;
 import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.animation.AnimationTimer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 
 /**
  * Controller for the tetris view (The Game)
@@ -29,7 +24,7 @@ public class TetrisController {
     private static final long NORMAL_TICK_NANOS = 500_000_000L;
     private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
 
-    private final TetrisConfiguration configuration;
+    private TetrisConfiguration configuration;
     private final Game game;
     private long lastTick = 0;
     private boolean softDropping = false;
@@ -43,7 +38,6 @@ public class TetrisController {
     @FXML
     public Label pauseHintLabel;
 
-
     @FXML
     private GameCanvas canvas;
 
@@ -53,6 +47,12 @@ public class TetrisController {
     @FXML
     private Label statusLabel;
     private AnimationTimer timer;
+
+    @FXML
+    public Label lblMusic;
+
+    @FXML
+    public Label lblSound;
 
     public TetrisController() {
         configuration = AppContext.getConfig();
@@ -66,6 +66,8 @@ public class TetrisController {
     public void initialize() {
         canvas.setFocusTraversable(true);
         canvas.requestFocus();
+        paintMusicLabel(configuration.enableMusic());
+        paintSoundLabel(configuration.enableSoundEffects());
         render();
 
         timer = new AnimationTimer() {
@@ -73,22 +75,31 @@ public class TetrisController {
             public void handle(long now) {
                 long interval = softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
                 if (now - lastTick >= interval) {
-                    game.tick();
+                    var result = game.tick();
+                    if (result.moved()) {
+                        AudioEngine.playSound(SoundEvent.MOVE);
+                    } else if (result.locked()) {
+                        AudioEngine.playSound(SoundEvent.forLinesCleared(result.linesCleared()));
+                    }
+                    if (result.gameOver()) {
+                        AudioEngine.playSound(SoundEvent.GAME_OVER);
+                    }
                     render();
                     lastTick = now;
                 }
             }
         };
         timer.start();
+        AudioEngine.startMusic();
     }
 
     @FXML
     private void handleKeyPressed(KeyEvent event) {
         switch (event.getCode()) {
-            case LEFT -> game.moveLeft();
-            case RIGHT -> game.moveRight();
+            case LEFT -> { if (game.moveLeft()) AudioEngine.playSound(SoundEvent.MOVE); }
+            case RIGHT -> { if (game.moveRight()) AudioEngine.playSound(SoundEvent.MOVE); }
             case DOWN -> softDropping = true;
-            case UP -> game.rotate();
+            case UP -> { if (game.rotate()) AudioEngine.playSound(SoundEvent.ROTATE); }
             case P -> {
                 if(game.isPaused()) {
                     pauseLabel.setText("");
@@ -98,6 +109,26 @@ public class TetrisController {
                     pauseLabel.setText("PAUSED");
                     pauseHintLabel.setText("Press P to continue");
                     game.pause();
+                }
+            }
+
+            case S -> {
+                if(!game.isGameOver()) {
+                    paintSoundLabel(!configuration.enableSoundEffects());
+                    AppContext.setConfig(configuration.withSoundEffects(!configuration.enableSoundEffects()));
+                    configuration = AppContext.getConfig();
+                }
+            }
+            case M -> {
+                if(!game.isGameOver()) {
+                    paintMusicLabel(!configuration.enableMusic());
+                    AppContext.setConfig(configuration.withMusic(!configuration.enableMusic()));
+                    configuration = AppContext.getConfig();
+                    if (configuration.enableMusic()) {
+                        AudioEngine.startMusic();
+                    } else {
+                        AudioEngine.stopMusic();
+                    }
                 }
             }
             default -> {
@@ -125,41 +156,26 @@ public class TetrisController {
     @FXML
     private void onBack(ActionEvent actionEvent) {
         game.pause();
-        try {
-            FXMLLoader loader = new FXMLLoader(TetrisApplication.class.getResource("quitgame.fxml"));
-            Parent root = loader.load();
-
-            Stage dialogStage = new Stage();
-            dialogStage.setTitle("Confirmation");
-
-            dialogStage.initModality(Modality.APPLICATION_MODAL);
-            dialogStage.initOwner((Stage) cancelButton.getScene().getWindow());
-            dialogStage.initStyle(StageStyle.TRANSPARENT);
-            Scene scene = new Scene(root);
-            scene.setFill(null);
-            scene.getStylesheets().add(TetrisApplication.class.getResource("style.css").toExternalForm());
-            dialogStage.setScene(scene);
-
-            // thanks to AI, it seems that trying to centre
-            root.applyCss();
-            root.layout();
-            double dialogWidth = root.prefWidth(-1);
-            double dialogHeight = root.prefHeight(-1);
-
-            var buttonBounds = cancelButton.localToScreen(cancelButton.getBoundsInLocal());
-            dialogStage.setX(buttonBounds.getMinX() + buttonBounds.getWidth() / 2 - dialogWidth / 2);
-            dialogStage.setY(buttonBounds.getMinY() - dialogHeight - 10);
-
-            dialogStage.showAndWait();
-
-            QuitGameController controller = loader.getController();
-            if(controller.isConfirmed()) {
-                this.timer.stop();
-                SceneManager.show("main.fxml", Constants.APP_TITLE);
-            } else {
-                canvas.requestFocus();
-            }
-        } catch (Exception e) {
+        AudioEngine.pause();
+        if (SceneManager.showQuitConfirmation(cancelButton)) {
+            this.timer.stop();
+            AudioEngine.stopMusic();
+            SceneManager.show("main.fxml", Constants.APP_TITLE);
+        } else {
+            AudioEngine.resume();
+            game.resume();
+            canvas.requestFocus();
         }
     }
+
+    private void paintMusicLabel(boolean value) {
+        var onOff = value ? "ON":"OFF";
+        lblMusic.setText("Music: " + onOff);
+    }
+
+    private void paintSoundLabel(boolean value) {
+        var onOff = value ? "ON":"OFF";
+        lblSound.setText("Sound: " + onOff);
+    }
+
 }

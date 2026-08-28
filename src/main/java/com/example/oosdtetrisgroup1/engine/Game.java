@@ -47,31 +47,44 @@ public class Game {
     }
 
     /// A tick represents a frame of the game
-    public void tick() {
-        if (gameOver || isPaused) return;
+    ///
+    /// @return what happened this tick: a no-op (paused/already game over), a move,
+    ///         or a lock (which may also end the game)
+    public TickResult tick() {
+        if (gameOver || isPaused) return TickResult.NO_OP;
 
         if (board.isValidPosition(currentPiece, pieceX, pieceY + 1)) {
             pieceY++;
+            return TickResult.MOVED;
         } else {
             board.lockPiece(currentPiece, pieceX, pieceY);
             int cleared = board.clearFullLines();
             score += cleared * 100;
             spawnPiece();
+            return TickResult.locked(cleared, gameOver);
         }
     }
 
     /// Move the current piece to the left
-    public void moveLeft() {
+    ///
+    /// @return true if the piece actually moved
+    public boolean moveLeft() {
         if (!isPaused && !gameOver && board.isValidPosition(currentPiece, pieceX - 1, pieceY)) {
             pieceX -= 1;
+            return true;
         }
+        return false;
     }
 
     /// Move the current piece to the right
-    public void moveRight() {
+    ///
+    /// @return true if the piece actually moved
+    public boolean moveRight() {
         if (!isPaused && !gameOver && board.isValidPosition(currentPiece, pieceX + 1, pieceY)) {
             pieceX += 1;
+            return true;
         }
+        return false;
     }
 
     /// Rotate the current piece clockwise
@@ -79,9 +92,11 @@ public class Game {
     /// Uses the SRS wall kick tables: after rotating, it tries a short sequence
     /// of offsets (in place first, then nudged) so rotations near walls, the
     /// floor, or other blocks succeed whenever there's a legal spot for them.
-    public void rotate() {
-        if (isPaused || gameOver) return;
-        if (currentPiece.getType() == TetronimoType.O) return;
+    ///
+    /// @return true if the rotation was applied
+    public boolean rotate() {
+        if (isPaused || gameOver) return false;
+        if (currentPiece.getType() == TetronimoType.O) return false;
 
         TetronimoShape rotated = currentPiece.rotate();
         int[][] kicks = WallKickTable.getKicks(currentPiece.getType(), rotationState);
@@ -93,9 +108,10 @@ public class Game {
                 pieceX = newX;
                 pieceY = newY;
                 rotationState = (rotationState + 1) % 4;
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     /// Get the current board
