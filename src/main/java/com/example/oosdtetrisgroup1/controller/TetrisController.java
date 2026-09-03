@@ -1,8 +1,10 @@
 package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
+import com.example.oosdtetrisgroup1.ai.AiPlayer;
 import com.example.oosdtetrisgroup1.engine.Game;
 import com.example.oosdtetrisgroup1.enums.SoundEvent;
+import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
 import com.example.oosdtetrisgroup1.ui.GameCanvas;
 import com.example.oosdtetrisgroup1.util.AppContext;
@@ -21,7 +23,7 @@ import javafx.scene.input.KeyEvent;
  */
 public class TetrisController {
 
-    private static final long NORMAL_TICK_NANOS = 500_000_000L;
+    private static long NORMAL_TICK_NANOS = 500_000_000L;
     private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
 
     private TetrisConfiguration configuration;
@@ -54,9 +56,17 @@ public class TetrisController {
     @FXML
     public Label lblSound;
 
+    private AiPlayer player;
+    private TetronimoShape alignedPiece;
+
     public TetrisController() {
         configuration = AppContext.getConfig();
         game = new Game(configuration.fieldWidth(), configuration.fieldHeight());
+
+        if(configuration.aiPlay()) {
+            NORMAL_TICK_NANOS = 50_000_000L;
+            player = new  AiPlayer(game);
+        }
     }
 
     @FXML
@@ -70,13 +80,30 @@ public class TetrisController {
         paintSoundLabel(configuration.enableSoundEffects());
         render();
 
+        alignedPiece = game.getCurrentPiece();
+
         timer = new AnimationTimer() {
             @Override
             public void handle(long now) {
                 long interval = softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
+
                 if (now - lastTick >= interval) {
+
+                    if(configuration.aiPlay()) {
+                        if (game.getCurrentPiece() != alignedPiece) {
+                            var move = player.getBestMove();
+                            if(move != null) {
+                                for (int i = 0; i < move.rotations(); i++) game.rotate();
+                                while (game.getPieceX() < move.targetx() && game.moveRight()) { }
+                                while (game.getPieceX() > move.targetx() && game.moveLeft()) { }
+                            }
+                            alignedPiece = game.getCurrentPiece();
+                        }
+                    }
+
                     var result = game.tick();
-                    if (result.moved()) {
+
+                    if (!configuration.aiPlay() && result.moved()) {
                         AudioEngine.playSound(SoundEvent.MOVE);
                     } else if (result.locked()) {
                         AudioEngine.playSound(SoundEvent.forLinesCleared(result.linesCleared()));

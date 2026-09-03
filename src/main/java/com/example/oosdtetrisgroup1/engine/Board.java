@@ -128,4 +128,14 @@ public class Board {
     public int getHeight() {
         return height;
     }
+
+    /// Get a copy of the board
+    /// @return a copy of the current board
+    public Board copy() {
+        var clone = new Board(this.height, this.width);
+        for(int row = 0; row < height; row++) {
+            System.arraycopy(grid[row], 0, clone.grid[row], 0, width);
+        }
+        return clone;
+    }
 }

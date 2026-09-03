@@ -1,5 +1,6 @@
 package com.example.oosdtetrisgroup1.engine;
 
+import com.example.oosdtetrisgroup1.ai.Move;
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
@@ -169,4 +170,28 @@ public class Game {
         isPaused = false;
     }
 
+    /// attempt to execute a move into this instance of the board
+    /// @param move the rotation count and target column to move the piece into
+    /// @return a tick result from the tick
+    public TickResult movePiece(Move move) {
+        if(gameOver || isPaused) return TickResult.NO_OP;
+
+        // rotate dropping piece for as many rotations as needed
+        for(int i = 0; i <move.rotations();i++) {
+            rotate();
+        }
+
+        // keep shifting dropping piece right until aligned or blocked
+        while(pieceX < move.targetx() && moveRight()) {}
+
+        // keep shifting dropping piece left until aligned or block
+        while(pieceX > move.targetx() && moveLeft()) {}
+
+        TickResult result;
+        do {
+            result = tick();
+        } while (!result.locked() && !result.gameOver());
+
+        return result;
+    }
 }
