@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GameTest {
 
-    // Game.spawnPiece() always spawns at x=3 with a random type, so tests that need a
+    // Game.spawnPiece() picks a random type and centres it, so tests that need a
     // specific shape just reroll until they get it. ~1/7 chance per attempt.
     private static Game gameWithPiece(TetronimoType type, int width, int height) {
         for (int i = 0; i < 500; i++) {
@@ -29,7 +29,8 @@ class GameTest {
     @Test
     void newGameSpawnsPieceAtTop() {
         Game game = new Game(10, 20);
-        assertEquals(3, game.getPieceX());
+        int gridWidth = game.getCurrentPiece().getBlocks()[0].length;
+        assertEquals((10 - gridWidth) / 2, game.getPieceX());
         assertEquals(0, game.getPieceY());
         assertNotNull(game.getCurrentPiece());
         assertEquals(0, game.getScore());
@@ -53,9 +54,22 @@ class GameTest {
 
     @Test
     void gameOverWhenSpawnPositionIsBlocked() {
-        // Piece always spawns at x=3, so a board narrower than that has no room for it.
-        Game game = new Game(3, 20);
+        // The narrowest piece (O) is 2 wide, so a 1-wide board has no room for anything.
+        Game game = new Game(1, 20);
         assertTrue(game.isGameOver());
+    }
+
+    @Test
+    void everyPieceTypeFitsOnANarrowBoard() {
+        // gameWithPiece() skips game-over spawns, so reroll on type alone here.
+        Set<TetronimoType> seen = EnumSet.noneOf(TetronimoType.class);
+        for (int i = 0; i < 500 && seen.size() < TetronimoType.values().length; i++) {
+            Game game = new Game(5, 15);
+            TetronimoType type = game.getCurrentPiece().getType();
+            seen.add(type);
+            assertFalse(game.isGameOver(), type + " should spawn inside a 5-wide board");
+        }
+        assertEquals(EnumSet.allOf(TetronimoType.class), seen);
     }
 
     @Test
@@ -70,11 +84,12 @@ class GameTest {
         Game game = gameWithPiece(TetronimoType.O, 10, 2);
         assertEquals(0, game.getPieceY());
         int lockedPieceId = game.getCurrentPiece().getId();
+        int lockedX = game.getPieceX();
 
         game.tick();
 
-        assertEquals(lockedPieceId, game.getBoard().getCell(0, 3));
-        assertEquals(lockedPieceId, game.getBoard().getCell(1, 3));
+        assertEquals(lockedPieceId, game.getBoard().getCell(0, lockedX));
+        assertEquals(lockedPieceId, game.getBoard().getCell(1, lockedX));
         assertEquals(0, game.getPieceY());
     }
 
@@ -82,10 +97,14 @@ class GameTest {
     void tickClearsCompletedLinesAndAwardsScore() {
         Game game = gameWithPiece(TetronimoType.O, 5, 2);
         Board board = game.getBoard();
-        // Fill everything except the two columns the incoming O piece will occupy (3,4).
-        Tetronimo filler = new TestTetronimo(TetronimoType.I, javafx.scene.paint.Color.CYAN, new int[][]{{1, 1, 1}});
-        board.lockPiece(filler, 0, 0);
-        board.lockPiece(filler, 0, 1);
+        int pieceX = game.getPieceX();
+        // Fill everything except the two columns the incoming O piece will occupy.
+        Tetronimo filler = new TestTetronimo(TetronimoType.I, javafx.scene.paint.Color.CYAN, new int[][]{{1}});
+        for (int c = 0; c < 5; c++) {
+            if (c == pieceX || c == pieceX + 1) continue;
+            board.lockPiece(filler, c, 0);
+            board.lockPiece(filler, c, 1);
+        }
 
         game.tick();
 
@@ -100,17 +119,19 @@ class GameTest {
     @Test
     void validateCannotMovePieceLeftWhenGameIsPaused() {
         Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        int spawnX = game.getPieceX();
         game.pause();
         game.moveLeft();
-        assertEquals(3, game.getPieceX());
+        assertEquals(spawnX, game.getPieceX());
     }
 
     @Test
     void validateCannotMovePieceRightWhenGameIsPaused() {
         Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        int spawnX = game.getPieceX();
         game.pause();
         game.moveRight();
-        assertEquals(3, game.getPieceX());
+        assertEquals(spawnX, game.getPieceX());
     }
 
     @Test
@@ -126,12 +147,13 @@ class GameTest {
     @Test
     void moveLeftAndRightShiftPieceWithinBounds() {
         Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        int spawnX = game.getPieceX();
 
         game.moveLeft();
-        assertEquals(2, game.getPieceX());
+        assertEquals(spawnX - 1, game.getPieceX());
 
         game.moveRight();
-        assertEquals(3, game.getPieceX());
+        assertEquals(spawnX, game.getPieceX());
     }
 
     @Test
@@ -174,7 +196,7 @@ class GameTest {
 
     @Test
     void movesAndRotateAndTickAreNoOpsAfterGameOver() {
-        Game game = new Game(3, 20);
+        Game game = new Game(1, 20);
         assertTrue(game.isGameOver());
         int x = game.getPieceX();
         int y = game.getPieceY();
