@@ -38,7 +38,7 @@ public class Game {
         var idx = rnd.nextInt(0, values.length);
         var type = values[idx];
         this.currentPiece = TetronimoFactory.generate(type);
-        this.pieceX = 3;
+        this.pieceX = (board.getWidth() - currentPiece.getBlocks()[0].length) / 2;
         this.pieceY = 0;
         this.rotationState = 0;
 
