@@ -4,30 +4,31 @@ Basic game has been created and is usable. Scoring and level control not working
 
 ## Commands
 
-Build:
+Build everything (parent `pom.xml` builds `shared`, `client`, `server` in dependency order):
 ```
-mvnw compile
+mvnw clean install
 ```
 
-Run the app (uses the `javafx-maven-plugin` default-cli execution configured in `pom.xml`):
+Run the client (uses the `javafx-maven-plugin` default-cli execution configured in `client/pom.xml`):
 ```
-mvnw clean javafx:run
+mvnw -pl client javafx:run
 ```
 
 Or to suppress the splash screen:
 ```
-mvnw clean javafx:run "-Djavafx.args=--no-splash"
+mvnw -pl client javafx:run "-Djavafx.args=--no-splash"
 ```
 
-Build a self-contained runnable image (bundles JRE + JavaFX via jlink — needed because `java -jar` does NOT work on the plain `mvn package` jar: it has no manifest Main-Class and JavaFX isn't on the classpath):
+Run the AI server (listens on port 5050 by default; only needed if `client`'s `config.json` sets `"aiMode": "REMOTE"`):
 ```
-mvnw clean javafx:jlink
-target\app\bin\app.bat
+mvnw -pl server exec:java
 ```
 
-Run tests (JUnit 5 / Jupiter is on the test classpath, but no test sources exist yet):
+Run tests for everything, or a single module:
 ```
 mvnw test
+mvnw -pl shared test
+mvnw -pl client test
 ```
 
 Run a single test class:
@@ -39,11 +40,13 @@ There is no linter configured in this project.
 
 ## Architecture
 
-- Standard Maven layout: `src/main/java` for code, `src/main/resources` for FXML views, both rooted at package `com.example.oosdtetrisgroup1`.
-- This is a modular JavaFX app (`src/main/java/module-info.java`) — any new package that needs FXML reflection access must be `opens ... to javafx.fxml`, and any new package with public API used outside the module must be `exports`.
-- `Launcher.java` is the actual `main()` entry point (calls `Application.launch`) — it exists separately from `TetrisApplication` because launching an `Application` subclass directly from a fat/modular jar has classpath issues; keep this split when adding new entry points.
-- `HelloApplication.start()` loads FXML via `FXMLLoader` and wires it into the `Stage`/`Scene`. Controllers (e.g. `TetrisController`) bind to FXML via `@FXML` fields/methods and are referenced from FXML with `fx:controller`. Follow this FXML+controller pairing pattern for new screens (e.g. a Tetris board view) rather than building the UI in Java code.
-- Java/Maven compiler target is Java 25 (`pom.xml` `maven-compiler-plugin` config).
+- 3-module Maven project: `shared` (engine/AI/model, no javafx), `client` (JavaFX UI, depends on `shared`), `server` (hosts `AiPlayer` behind a TCP socket, depends on `shared`, no javafx).
+- Plain classpath modules — no JPMS (`module-info.java`) and no jlink packaging.
+- Standard Maven layout per module: `src/main/java` for code, `client/src/main/resources` for FXML views, both rooted at package `com.example.oosdtetrisgroup1`.
+- `Launcher.java` (in `client`) is the actual `main()` entry point (calls `Application.launch`) — it exists separately from `TetrisApplication` for JavaFX classpath reasons; keep this split when adding new entry points.
+- `TetrisApplication.start()` loads FXML via `FXMLLoader` and wires it into the `Stage`/`Scene`. Controllers (e.g. `TetrisController`) bind to FXML via `@FXML` fields/methods and are referenced from FXML with `fx:controller`. Follow this FXML+controller pairing pattern for new screens rather than building the UI in Java code.
+- The AI can run `LOCAL` (in-process `AiPlayer`, default) or `REMOTE` (client's `AiClient` talks to a running `server`'s `AiServer` over a socket, newline-delimited JSON via Gson) — set via the `aiMode`/`aiServerHost`/`aiServerPort` fields in `config.json` (no UI for this yet).
+- Java/Maven compiler target is Java 25 (parent `pom.xml` `maven-compiler-plugin` config).
 
 ## Game Design
 

@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Tetris (NoSplash)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.example.oosdtetrisgroup1.Launcher" />
+    <module name="tetris-client" />
+    <option name="PROGRAM_PARAMETERS" value="--no-splash" />
+    <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
