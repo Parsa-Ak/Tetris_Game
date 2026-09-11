@@ -8,6 +8,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TetronimoTest {
 
+    // Tetronimo is abstract; this is the minimal concrete subclass needed to exercise
+    // the real rotate() implementation under test, so it stays a fake rather than a mock.
+    private static class TestTetronimo extends Tetronimo {
+        TestTetronimo(TetronimoType type, Color color, int[][] blocks) {
+            super(type, color, blocks);
+        }
+
+        @Override
+        protected Tetronimo withBlocks(int[][] blocks) {
+            return new TestTetronimo(getType(), getColor(), blocks);
+        }
+    }
+
     @Test
     void idIsOrdinal() {
         assertEquals(0, new TestTetronimo(TetronimoType.I, Color.CYAN, new int[][]{{1}}).getId());

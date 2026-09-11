@@ -1,9 +1,8 @@
 package com.example.oosdtetrisgroup1.engine;
 
+import com.example.oosdtetrisgroup1.ai.Move;
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
-import com.example.oosdtetrisgroup1.model.TestTetronimo;
-import com.example.oosdtetrisgroup1.model.Tetronimo;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -11,6 +10,8 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class GameTest {
 
@@ -97,14 +98,12 @@ class GameTest {
     void tickClearsCompletedLinesAndAwardsScore() {
         Game game = gameWithPiece(TetronimoType.O, 5, 2);
         Board board = game.getBoard();
-        int pieceX = game.getPieceX();
-        // Fill everything except the two columns the incoming O piece will occupy.
-        Tetronimo filler = new TestTetronimo(TetronimoType.I, javafx.scene.paint.Color.CYAN, new int[][]{{1}});
-        for (int c = 0; c < 5; c++) {
-            if (c == pieceX || c == pieceX + 1) continue;
-            board.lockPiece(filler, c, 0);
-            board.lockPiece(filler, c, 1);
-        }
+        // Fill everything except the two columns the incoming O piece will occupy (3,4).
+        TetronimoShape filler = mock(TetronimoShape.class);
+        when(filler.getBlocks()).thenReturn(new int[][]{{1, 1, 1}});
+        when(filler.getId()).thenReturn(TetronimoType.I.ordinal());
+        board.lockPiece(filler, 0, 0);
+        board.lockPiece(filler, 0, 1);
 
         game.tick();
 
@@ -175,6 +174,26 @@ class GameTest {
     }
 
     @Test
+    void movePieceReturnsNoOpWhenGameIsOver() {
+        Game game = new Game(3, 20);
+        while(!game.isGameOver()) {
+            game.tick();
+        }
+        assertTrue(game.isGameOver());
+        var result = game.movePiece(new Move(1,1));
+        assertEquals(TickResult.NO_OP, result);
+    }
+
+    @Test
+    void movePieceReturnsNoOpWhenGameIsPaused() {
+        Game game = new Game(3, 20);
+        game.pause();
+        assertTrue(game.isPaused());
+        var result = game.movePiece(new Move(1,1));
+        assertEquals(TickResult.NO_OP, result);
+    }
+
+    @Test
     void rotateChangesBlocksForNonOPiece() {
         Game game = gameWithPiece(TetronimoType.T, 20, 20);
         int[][] before = game.getCurrentPiece().getBlocks();
@@ -192,6 +211,25 @@ class GameTest {
         game.rotate();
 
         assertSame(before, game.getCurrentPiece());
+    }
+
+    @Test
+    void rotateReturnsFalseWhenGameIsPaused() {
+        Game game = new Game(3, 20);
+        assertFalse(game.isPaused());
+        game.pause();
+        assertTrue(game.isPaused());
+        assertFalse(game.rotate());
+    }
+
+    @Test
+    void rotateReturnsFalseWhenGameIsOver() {
+        Game game = new Game(3, 20);
+        while(!game.isGameOver()) {
+            game.tick();
+        }
+        assertTrue(game.isGameOver());
+        assertFalse(game.rotate());
     }
 
     @Test
@@ -248,5 +286,99 @@ class GameTest {
         assertFalse(result.moved());
         assertFalse(result.locked());
         assertFalse(result.gameOver());
+    }
+
+    @Test
+    void movePieceShiftsPieceLeftToTargetColumnAndLocksIt() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 2);
+        int lockedPieceId = game.getCurrentPiece().getId();
+
+        TickResult result = game.movePiece(new Move(0, 0));
+
+        assertTrue(result.locked());
+        assertEquals(lockedPieceId, game.getBoard().getCell(0, 0));
+        assertEquals(lockedPieceId, game.getBoard().getCell(1, 0));
+    }
+
+    @Test
+    void movePieceShiftsPieceRightToTargetColumnAndLocksIt() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 2);
+        int lockedPieceId = game.getCurrentPiece().getId();
+
+        TickResult result = game.movePiece(new Move(0, 7));
+
+        assertTrue(result.locked());
+        assertEquals(lockedPieceId, game.getBoard().getCell(0, 7));
+        assertEquals(lockedPieceId, game.getBoard().getCell(1, 7));
+    }
+
+    @Test
+    void movePieceStopsShiftingWhenAnObstacleBlocksTheTargetColumn() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 2);
+        int lockedPieceId = game.getCurrentPiece().getId();
+        Board board = game.getBoard();
+        // Block column 5 at the piece's spawn height so it can't be reached.
+        board.lockPiece(mockShape(new int[][]{{1}}), 5, 0);
+        board.lockPiece(mockShape(new int[][]{{1}}), 5, 1);
+
+        TickResult result = game.movePiece(new Move(0, 8));
+
+        assertTrue(result.locked());
+        // Piece stayed at its spawn column (3) instead of reaching the blocked target.
+        assertEquals(lockedPieceId, board.getCell(0, 3));
+        assertEquals(lockedPieceId, board.getCell(1, 3));
+        assertEquals(Board.EMPTY_CELL, board.getCell(0, 8));
+        assertEquals(Board.EMPTY_CELL, board.getCell(1, 8));
+    }
+
+    @Test
+    void movePieceAppliesRequestedRotationsBeforeLocking() {
+        // Height 3 is exactly tall enough for a rotated T (3 rows) to fit with no room to fall further,
+        // so it locks immediately after rotating, letting us inspect the rotated footprint.
+        Game game = gameWithPiece(TetronimoType.T, 10, 3);
+        int lockedPieceId = game.getCurrentPiece().getId();
+        int spawnX = game.getPieceX();
+
+        TickResult result = game.movePiece(new Move(1, spawnX));
+
+        assertTrue(result.locked());
+        Board board = game.getBoard();
+        // Rotated (clockwise once) T occupies a vertical bar in column spawnX+1 plus one
+        // extra block at column spawnX+2, row 1 - distinct from the unrotated spawn footprint.
+        assertEquals(lockedPieceId, board.getCell(0, spawnX + 1));
+        assertEquals(lockedPieceId, board.getCell(1, spawnX + 1));
+        assertEquals(lockedPieceId, board.getCell(2, spawnX + 1));
+        assertEquals(lockedPieceId, board.getCell(1, spawnX + 2));
+        assertEquals(Board.EMPTY_CELL, board.getCell(0, spawnX + 2));
+        assertEquals(Board.EMPTY_CELL, board.getCell(2, spawnX + 2));
+    }
+
+    @Test
+    void movePieceIsNoOpWhenGameIsAlreadyOver() {
+        Game game = new Game(3, 20);
+        assertTrue(game.isGameOver());
+
+        TickResult result = game.movePiece(new Move(1, 5));
+
+        assertFalse(result.moved());
+        assertFalse(result.locked());
+        assertEquals(0, result.linesCleared());
+    }
+
+    @Test
+    public void testResumeTogglesPauseState() {
+        Game game = new Game(3, 20);
+        assertFalse(game.isPaused());
+        game.pause();
+        assertTrue(game.isPaused());
+        game.resume();
+        assertFalse(game.isPaused());
+    }
+
+    private static TetronimoShape mockShape(int[][] blocks) {
+        TetronimoShape shape = mock(TetronimoShape.class);
+        when(shape.getBlocks()).thenReturn(blocks);
+        when(shape.getId()).thenReturn(0);
+        return shape;
     }
 }
