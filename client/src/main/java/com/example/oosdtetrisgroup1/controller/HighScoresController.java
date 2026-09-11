@@ -2,7 +2,7 @@ package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
 import com.example.oosdtetrisgroup1.model.HighScoreRecord;
-import com.example.oosdtetrisgroup1.util.HighScoreFactory;
+import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -40,8 +40,7 @@ public class HighScoresController {
             }
         });
 
-        // generate random high scores. NOTE: this will stay constant for the life of the application
-        highScores.getItems().setAll(HighScoreFactory.generate(10));
+        highScores.getItems().setAll(AppContext.getHighScores().HighScores);
     }
 
     @FXML
