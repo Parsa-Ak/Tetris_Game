@@ -199,7 +199,7 @@ public class TwoPlayerTetrisController {
 
         if (result.gameOver() && slot.game.getScore() > AppContext.getHighScores().getHighestScore()) {
             AppContext.getHighScores().addRecord(new HighScoreRecord(slot.scoreName, slot.game.getScore()));
-            if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString())) {
+            if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.getApplicationPath(), Constants.HIGHSCORES_FILE).toString())) {
                 SceneManager.showError("Could not save the high scores file.");
             }
         }

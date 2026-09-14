@@ -52,9 +52,9 @@ public class TetrisApplication extends Application {
     }
 
     private void setApplicationContext() {
-        AppContext.ApplicationPath = new File(".").getAbsolutePath();
-        AppContext.setConfig(new ConfigReadService().Read(Path.of(AppContext.ApplicationPath, Constants.CONFIG_FILE).toString()));
-        AppContext.setHighScores(new HighScoreReadService().Read(Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString()));
+        AppContext.setApplicationPath(new File(".").getAbsolutePath());
+        AppContext.setConfig(new ConfigReadService().read(Path.of(AppContext.getApplicationPath(), Constants.CONFIG_FILE).toString()));
+        AppContext.setHighScores(new HighScoreReadService().read(Path.of(AppContext.getApplicationPath(), Constants.HIGHSCORES_FILE).toString()));
     }
 
     /// Create a nice fancy splash screen with scrolling animation

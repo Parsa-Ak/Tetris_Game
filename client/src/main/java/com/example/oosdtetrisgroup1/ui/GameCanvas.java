@@ -42,16 +42,16 @@ public class GameCanvas extends Canvas {
 
         Board board = game.getBoard();
 
-        DrawGridLines(board, gc);
-        DrawGameFrame(board, gc);
-        DrawCurrentPieceFrame(game, gc);
+        drawGridLines(board, gc);
+        drawGameFrame(board, gc);
+        drawCurrentPieceFrame(game, gc);
     }
 
     /// Draw the current playing piece for this frame of the game
     ///
     /// @param game The current game object for which to draw
     /// @param gc   The brush to use for drawing the blocks
-    private void DrawCurrentPieceFrame(Game game, GraphicsContext gc) {
+    private void drawCurrentPieceFrame(Game game, GraphicsContext gc) {
         TetronimoShape piece = game.getCurrentPiece();
         if (piece != null) {
             int[][] blocks = piece.getBlocks();
@@ -69,7 +69,7 @@ public class GameCanvas extends Canvas {
     ///
     /// @param board The current board for which to draw
     /// @param gc    The brush to use for drawing the blocks
-    private void DrawGameFrame(Board board, GraphicsContext gc) {
+    private void drawGameFrame(Board board, GraphicsContext gc) {
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
                 int cellVal = board.getCell(row, column);
@@ -84,7 +84,7 @@ public class GameCanvas extends Canvas {
     ///
     /// @param board The current board for which to draw
     /// @param gc    The brush to use for drawing the blocks
-    private void DrawGridLines(Board board, GraphicsContext gc) {
+    private void drawGridLines(Board board, GraphicsContext gc) {
         for (int row = 0; row <= board.getHeight(); row++) {
             gc.strokeLine(0, row * TILE_SIZE, getWidth(), row * TILE_SIZE);
         }

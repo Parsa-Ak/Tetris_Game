@@ -6,7 +6,7 @@ import com.google.gson.JsonParseException;
 
 public final class HighScoreReadService extends BaseJsonService implements JsonReader<HighScores> {
     @Override
-    public HighScores Read(String fn) {
+    public HighScores read(String fn) {
         var json = readJson(fn);
         if(!json.isEmpty()) {
             try {

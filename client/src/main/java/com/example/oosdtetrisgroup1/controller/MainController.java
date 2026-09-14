@@ -13,9 +13,6 @@ import javafx.scene.control.Button;
  */
 public class MainController {
     @FXML
-    private final int BUTTON_WIDTH = 150;
-
-    @FXML
     private void onExitApp(ActionEvent actionEvent) {
         Platform.exit();
     }

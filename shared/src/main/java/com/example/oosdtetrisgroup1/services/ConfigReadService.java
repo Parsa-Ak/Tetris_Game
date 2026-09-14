@@ -6,7 +6,7 @@ import com.google.gson.JsonParseException;
 
 public final class ConfigReadService extends BaseJsonService implements JsonReader<TetrisConfiguration> {
     @Override
-    public TetrisConfiguration Read(String fn) {
+    public TetrisConfiguration read(String fn) {
         var json = readJson(fn);
         if(!json.isEmpty()) {
             try {

@@ -3,7 +3,7 @@ package com.example.oosdtetrisgroup1.model;
 import com.example.oosdtetrisgroup1.enums.PieceColor;
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 
-public class  TShape extends Tetronimo {
+public class TShape extends Tetronimo {
     public static final PieceColor DefaultColor = PieceColor.PURPLE;
 
     public TShape() {

@@ -96,7 +96,7 @@ public class TetrisController {
     private void recordHighScore(int score) {
         var name = AppContext.getConfig().haveAiPlayer() ? "AI" : SceneManager.showNameEntry(cancelButton);
         AppContext.getHighScores().addRecord(new HighScoreRecord(name, score));
-        if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString())) {
+        if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.getApplicationPath(), Constants.HIGHSCORES_FILE).toString())) {
             SceneManager.showError("Could not save the high scores file.");
         }
     }
