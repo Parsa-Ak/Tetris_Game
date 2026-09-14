@@ -17,6 +17,7 @@ import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.AudioEngine;
 import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -113,7 +114,9 @@ public class TetrisController {
      */
     public void initialize() {
         canvas.setFocusTraversable(true);
-        canvas.requestFocus();
+        // requestFocus() is a no-op until the canvas is attached to a Scene, which
+        // happens after initialize() returns (SceneManager.show() sets the scene next) - defer it.
+        Platform.runLater(canvas::requestFocus);
         paintMusicLabel(configuration.enableMusic());
         paintSoundLabel(configuration.enableSoundEffects());
         render();

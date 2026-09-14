@@ -4,17 +4,14 @@ import com.example.oosdtetrisgroup1.ai.Move;
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
-import com.example.oosdtetrisgroup1.util.TetronimoFactory;
 import com.example.oosdtetrisgroup1.util.WallKickTable;
-
-import java.util.Random;
 
 /// This is the Tetris game logic. It controls the game is not
 /// dependent on any UI code for it to work
 public class Game {
 
-    private final Random rnd = new Random();
     private final Board board;
+    private final PieceQueue pieceQueue;
     private TetronimoShape currentPiece;
     private int pieceX;
     private int pieceY;
@@ -23,21 +20,30 @@ public class Game {
     private int score;
     private boolean isPaused = false;
 
-    /// Create a board with the given width and height
+    /// Create a board with the given width and height, drawing pieces from its own queue
     ///
     /// @param width  The width of the board
     /// @param height The height of the board
     public Game(int width, int height) {
+        this(width, height, new PieceQueue());
+    }
+
+    /// Create a board with the given width and height, drawing pieces from the given
+    /// queue. Pass the same queue into multiple games (e.g. two-player mode) so they
+    /// share the same upcoming piece order.
+    ///
+    /// @param width      The width of the board
+    /// @param height     The height of the board
+    /// @param pieceQueue The queue to draw spawned pieces from
+    public Game(int width, int height, PieceQueue pieceQueue) {
         this.board = new Board(height, width);
+        this.pieceQueue = pieceQueue;
         this.spawnPiece();
     }
 
     /// Spawn a new piece inside the board
     public void spawnPiece() {
-        var values = TetronimoType.values();
-        var idx = rnd.nextInt(0, values.length);
-        var type = values[idx];
-        this.currentPiece = TetronimoFactory.generate(type);
+        this.currentPiece = pieceQueue.takeNext();
         this.pieceX = (board.getWidth() - currentPiece.getBlocks()[0].length) / 2;
         this.pieceY = 0;
         this.rotationState = 0;
@@ -127,6 +133,13 @@ public class Game {
     /// @return A tetronimo of the current piece being played
     public TetronimoShape getCurrentPiece() {
         return currentPiece;
+    }
+
+    /// Get the piece that will spawn next
+    ///
+    /// @return the upcoming piece from this game's queue
+    public TetronimoShape getNextPiece() {
+        return pieceQueue.peekNext();
     }
 
     /// Get the X coordinate of the piece (the row)
