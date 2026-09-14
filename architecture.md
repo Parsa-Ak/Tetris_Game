@@ -27,6 +27,20 @@ two-player games can mix human, local-AI and remote-AI slots freely.
 * **Singleton** - `AppContext` holds the one shared `TetrisConfiguration`, `HighScores` and application path for the
   running client. It exposes them through static methods backed by a private, eagerly-created instance
   (`getInstance()`), so every controller reads/writes the same state without passing it around.
+* **State** - `Game` delegates every piece action (`tick`/`moveLeft`/`moveRight`/`rotate`) and the `pause`/`resume`
+  toggle to a `GameState` (package-private, in `engine`) instead of guarding each method with `isPaused`/`gameOver`
+  booleans. `PlayingState` holds the real movement/locking logic; `PausedState`, `GameOverState` and
+  `PausedGameOverState` are all-no-op variants. There are four states, not three, because `paused` and `gameOver`
+  are independent in this game - calling `pause()` still has to make `isPaused()` true even after the game has
+  ended, so game-over-while-paused needs its own state rather than being swallowed by `GameOverState`. `Game`'s
+  public API (`pause()`, `resume()`, `isPaused()`, `isGameOver()`, `tick()`, `moveLeft()`, `moveRight()`, `rotate()`)
+  is unchanged, so both `TetrisController` and `TwoPlayerTetrisController` get this for free.
+* **Command** - `TetrisController` maps each bound `KeyCode` to a `Command` (`MoveLeftCommand`, `MoveRightCommand`,
+  `RotateCommand`, `SoftDropCommand`, `TogglePauseCommand`, `ToggleSoundCommand`, `ToggleMusicCommand`, all in
+  `controller`) instead of branching on the key in a `switch`. `handleKeyPressed` just looks up the command for the
+  pressed key and calls `execute()`; each command already holds the `Game`/`PlayerRuntime`/`Label` it needs to act
+  on. Key release (soft-drop off) stays a direct call - it's a single line with no branching, so wrapping it in a
+  command would add a class without removing any complexity.
 
 ### Persistence
 
@@ -74,7 +88,7 @@ these classes hold the controller part of the UI. The view is located in the FXM
 
 * `TetrisController` drives the single-player screen, `TwoPlayerTetrisController` the two-player screen. Both
   delegate the actual tick/AI-steering/sound logic to `PlayerRuntime` (one runtime per player) instead of
-  duplicating it.
+  duplicating it. `TetrisController` binds its keys via the `Command` family (Command pattern - see above).
 * `MainController`, `ConfigController`, `HighScoresController`, `NameEntryController` and `QuitGameController`
   back the menu, settings, high-score, name-entry and quit-confirmation screens respectively.
 
@@ -82,7 +96,8 @@ these classes hold the controller part of the UI. The view is located in the FXM
 The game engine is split across:
 
 * `Board` - the playing grid. It holds information about what blocks have been placed into the board.
-* `Game` - the game play and the falling tetronimo. It is the main way the UI interacts with the game.
+* `Game` - the game play and the falling tetronimo. It is the main way the UI interacts with the game. Its
+  playing/paused/game-over behaviour is implemented via the `GameState` family (State pattern - see above).
 * `PieceQueue` - the source of upcoming pieces (built via the `TetronimoFactory`). One queue can hand out a
   `Lane` per game, so two games (two-player mode) see the identical piece sequence without being coupled to
   each other's pace.

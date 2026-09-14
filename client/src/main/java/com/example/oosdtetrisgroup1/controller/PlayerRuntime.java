@@ -18,7 +18,7 @@ import java.io.IOException;
 /// controlled, and playing the matching sound effects. Shared by [TetrisController]
 /// (one runtime) and [TwoPlayerTetrisController] (one runtime per player), so the
 /// tick/AI/audio logic isn't duplicated between the single- and two-player screens.
-final class PlayerRuntime {
+public final class PlayerRuntime {
 
     private static final long NORMAL_TICK_NANOS = 500_000_000L;
     private static final long AI_TICK_NANOS = 50_000_000L;
@@ -49,7 +49,7 @@ final class PlayerRuntime {
         }
     }
 
-    void setSoftDropping(boolean value) {
+    public void setSoftDropping(boolean value) {
         softDropping = value;
     }
 

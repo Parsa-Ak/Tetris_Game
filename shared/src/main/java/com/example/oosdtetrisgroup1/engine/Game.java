@@ -1,10 +1,7 @@
 package com.example.oosdtetrisgroup1.engine;
 
 import com.example.oosdtetrisgroup1.ai.Move;
-import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
-import com.example.oosdtetrisgroup1.model.Tetronimo;
-import com.example.oosdtetrisgroup1.util.WallKickTable;
 
 /// This is the Tetris game logic. It controls the game is not
 /// dependent on any UI code for it to work
@@ -16,11 +13,12 @@ public class Game {
     private int pieceX;
     private int pieceY;
     private int rotationState; // 0=spawn, 1=R, 2=2, 3=L; per SRS
-    private boolean gameOver;
+    private final int startingLevel;
     private int score;
     private int linesCleared;
-    private final int startingLevel;
-    private boolean isPaused = false;
+
+    /// The current phase of the game (playing/paused/game over) - see [GameState]
+    private GameState state = new PlayingState();
 
     /// How many lines must be cleared to advance one level
     private static final int LINES_PER_LEVEL = 10;
@@ -70,7 +68,7 @@ public class Game {
         this.rotationState = 0;
 
         if (!board.isValidPosition(currentPiece, pieceX, pieceY)) {
-            gameOver = true;
+            this.state = new GameOverState();
         }
     }
 
@@ -79,68 +77,28 @@ public class Game {
     /// @return what happened this tick: a no-op (paused/already game over), a move,
     ///         or a lock (which may also end the game)
     public TickResult tick() {
-        if (gameOver || isPaused) return TickResult.NO_OP;
-
-        if (board.isValidPosition(currentPiece, pieceX, pieceY + 1)) {
-            pieceY++;
-            return TickResult.MOVED;
-        } else {
-            board.lockPiece(currentPiece, pieceX, pieceY);
-            int cleared = board.clearFullLines();
-            score += cleared * 100;
-            linesCleared += cleared;
-            spawnPiece();
-            return TickResult.locked(cleared, gameOver);
-        }
+        return state.tick(this);
     }
 
     /// Move the current piece to the left
     ///
     /// @return true if the piece actually moved
     public boolean moveLeft() {
-        if (!isPaused && !gameOver && board.isValidPosition(currentPiece, pieceX - 1, pieceY)) {
-            pieceX -= 1;
-            return true;
-        }
-        return false;
+        return state.moveLeft(this);
     }
 
     /// Move the current piece to the right
     ///
     /// @return true if the piece actually moved
     public boolean moveRight() {
-        if (!isPaused && !gameOver && board.isValidPosition(currentPiece, pieceX + 1, pieceY)) {
-            pieceX += 1;
-            return true;
-        }
-        return false;
+        return state.moveRight(this);
     }
 
     /// Rotate the current piece clockwise
     ///
-    /// Uses the SRS wall kick tables: after rotating, it tries a short sequence
-    /// of offsets (in place first, then nudged) so rotations near walls, the
-    /// floor, or other blocks succeed whenever there's a legal spot for them.
-    ///
     /// @return true if the rotation was applied
     public boolean rotate() {
-        if (isPaused || gameOver) return false;
-        if (currentPiece.getType() == TetronimoType.O) return false;
-
-        TetronimoShape rotated = currentPiece.rotate();
-        int[][] kicks = WallKickTable.getKicks(currentPiece.getType(), rotationState);
-        for (int[] kick : kicks) {
-            int newX = pieceX + kick[0];
-            int newY = pieceY + kick[1];
-            if (board.isValidPosition(rotated, newX, newY)) {
-                currentPiece = rotated;
-                pieceX = newX;
-                pieceY = newY;
-                rotationState = (rotationState + 1) % 4;
-                return true;
-            }
-        }
-        return false;
+        return state.rotate(this);
     }
 
     /// Get the current board
@@ -209,28 +167,30 @@ public class Game {
     ///
     /// @return true if the game has ended, false otherwise
     public boolean isGameOver() {
-        return gameOver;
+        return state.isGameOver();
     }
 
     /// Pause the game
     public void pause() {
-        isPaused = true;
+        state = state.pause();
     }
 
     /// Is the game paused?
     /// @return true when paused, false otherwise
-    public boolean isPaused() { return isPaused; }
+    public boolean isPaused() {
+        return state.isPaused();
+    }
 
     /// Resume the game
     public void resume() {
-        isPaused = false;
+        state = state.resume();
     }
 
     /// attempt to execute a move into this instance of the board
     /// @param move the rotation count and target column to move the piece into
     /// @return a tick result from the tick
     public TickResult movePiece(Move move) {
-        if(gameOver || isPaused) return TickResult.NO_OP;
+        if (state.isPaused() || state.isGameOver()) return TickResult.NO_OP;
 
         // rotate dropping piece for as many rotations as needed
         for(int i = 0; i <move.rotations();i++) {
@@ -249,5 +209,37 @@ public class Game {
         } while (!result.locked() && !result.gameOver());
 
         return result;
+    }
+
+    // Package-private accessors below are for GameState implementations
+    // (PlayingState/PausedState/GameOverState) to read and mutate this
+    // game's in-flight piece and score, without exposing mutation publicly.
+
+    int getRotationState() {
+        return rotationState;
+    }
+
+    void setRotationState(int rotationState) {
+        this.rotationState = rotationState;
+    }
+
+    void setPieceX(int pieceX) {
+        this.pieceX = pieceX;
+    }
+
+    void setPieceY(int pieceY) {
+        this.pieceY = pieceY;
+    }
+
+    void setCurrentPiece(TetronimoShape currentPiece) {
+        this.currentPiece = currentPiece;
+    }
+
+    void addScore(int delta) {
+        this.score += delta;
+    }
+
+    void addLinesCleared(int delta) {
+        this.linesCleared += delta;
     }
 }
