@@ -160,7 +160,9 @@ public class TetrisController {
                                 // TODO: Prompt user for their name
                                 AppContext.getHighScores().addRecord(new HighScoreRecord("Player", game.getScore()));
                             }
-                            new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString());
+                            if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString())) {
+                                SceneManager.showError("Could not save the high scores file.");
+                            }
                         }
                     }
                     render();

@@ -80,7 +80,9 @@ public class ConfigController {
     }
 
     private void saveConfiguration() {
-        new ConfigSaveService().write(Config, Constants.CONFIG_FILE);
+        if (!new ConfigSaveService().write(Config, Constants.CONFIG_FILE)) {
+            SceneManager.showError("Could not save the configuration file. Your settings may not persist.");
+        }
     }
 
     /**

@@ -6,8 +6,8 @@ import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
 public final class ConfigSaveService extends BaseJsonService implements JsonWriter<TetrisConfiguration> {
 
     @Override
-    public void write(TetrisConfiguration cfg, String fn) {
+    public boolean write(TetrisConfiguration cfg, String fn) {
         var json = gson.toJson(cfg);
-        writeJson(fn, json);
+        return writeJson(fn, json);
     }
 }
