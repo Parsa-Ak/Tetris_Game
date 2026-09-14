@@ -2,7 +2,6 @@ package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
 import com.example.oosdtetrisgroup1.ai.AiPlayer;
-import com.example.oosdtetrisgroup1.ai.Move;
 import com.example.oosdtetrisgroup1.engine.Game;
 import com.example.oosdtetrisgroup1.engine.PieceQueue;
 import com.example.oosdtetrisgroup1.enums.PlayerMode;
@@ -10,7 +9,6 @@ import com.example.oosdtetrisgroup1.enums.SoundEvent;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.HighScoreRecord;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
-import com.example.oosdtetrisgroup1.net.AiClient;
 import com.example.oosdtetrisgroup1.services.HighScoreSaveService;
 import com.example.oosdtetrisgroup1.ui.GameCanvas;
 import com.example.oosdtetrisgroup1.util.AppContext;
@@ -30,7 +28,6 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 
-import java.io.IOException;
 import java.nio.file.Path;
 
 /// Controller for the two-player tetris view. Each player has their own board and
@@ -39,9 +36,6 @@ import java.nio.file.Path;
 /// sequence regardless of how fast either one is playing.
 public class TwoPlayerTetrisController {
 
-    private static final long NORMAL_TICK_NANOS = 500_000_000L;
-    private static final long AI_TICK_NANOS = 50_000_000L;
-    private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
     private static final int PREVIEW_TILE_SIZE = 18;
 
     private TetrisConfiguration configuration = AppContext.getConfig();
@@ -114,9 +108,11 @@ public class TwoPlayerTetrisController {
     @FXML
     private Label lblPlayerControls;
 
-    /// Per-player mutable tick/AI state, kept together so both sides can share the
-    /// same tick/render logic instead of duplicating it per player.
+    /// Pairs a [PlayerRuntime] (tick/AI logic, shared with [TetrisController]) with
+    /// this player's UI elements, so both sides can share the same render logic
+    /// instead of duplicating it per player.
     private static final class PlayerSlot {
+        final PlayerRuntime runtime;
         final Game game;
         final PlayerMode mode;
         final GameCanvas canvas;
@@ -127,15 +123,11 @@ public class TwoPlayerTetrisController {
         final Label linesLabel;
         final Canvas nextCanvas;
         final String scoreName;
-        AiPlayer localAi;
-        AiClient remoteAi;
-        TetronimoShape alignedPiece;
-        boolean softDropping;
-        long lastTick;
 
         PlayerSlot(Game game, PlayerMode mode, GameCanvas canvas, Label scoreLabel, Label statusLabel,
                    Label typeLabel, Label levelLabel, Label linesLabel, Canvas nextCanvas, String scoreName,
                    TetrisConfiguration configuration, AiPlayer.Weights aiWeights) {
+            this.runtime = new PlayerRuntime(game, mode, configuration, aiWeights, "TwoPlayerTetrisController");
             this.game = game;
             this.mode = mode;
             this.canvas = canvas;
@@ -146,49 +138,11 @@ public class TwoPlayerTetrisController {
             this.linesLabel = linesLabel;
             this.nextCanvas = nextCanvas;
             this.scoreName = scoreName;
-            this.alignedPiece = game.getCurrentPiece();
-
-            if (mode == PlayerMode.AI) {
-                localAi = new AiPlayer(game, aiWeights);
-            } else if (mode == PlayerMode.EXTERNAL) {
-                try {
-                    remoteAi = new AiClient(configuration.aiServerHost(), configuration.aiServerPort());
-                } catch (IOException e) {
-                    System.out.println("[TwoPlayerTetrisController] could not connect to AI server: " + e.getMessage());
-                }
-            }
-        }
-
-        long tickInterval() {
-            if (mode != PlayerMode.HUMAN) return AI_TICK_NANOS;
-            return softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
         }
 
         void close() {
-            if (remoteAi != null) {
-                try {
-                    remoteAi.close();
-                } catch (IOException ignored) {
-                }
-            }
+            runtime.close();
         }
-    }
-
-    /// Ask whichever AI is configured (remote server, then local in-process) for the
-    /// best move for this slot. Returns null if neither is available or the call fails.
-    private Move getBestMove(PlayerSlot slot) {
-        if (slot.remoteAi != null) {
-            try {
-                return slot.remoteAi.getBestMove(slot.game.getBoard(), slot.game.getCurrentPiece());
-            } catch (IOException e) {
-                System.out.println("[TwoPlayerTetrisController] AI server call failed: " + e.getMessage());
-                return null;
-            }
-        }
-        if (slot.localAi != null) {
-            return slot.localAi.getBestMove();
-        }
-        return null;
     }
 
     @FXML
@@ -240,38 +194,17 @@ public class TwoPlayerTetrisController {
     }
 
     private void tickSlot(PlayerSlot slot, long now) {
-        if (now - slot.lastTick < slot.tickInterval()) return;
+        var result = slot.runtime.tick(now);
+        if (result == null) return;
 
-        if (slot.mode != PlayerMode.HUMAN && slot.game.getCurrentPiece() != slot.alignedPiece) {
-            var move = getBestMove(slot);
-            if (move != null) {
-                for (int i = 0; i < move.rotations(); i++) slot.game.rotate();
-                while (slot.game.getPieceX() < move.targetx() && slot.game.moveRight()) { }
-                while (slot.game.getPieceX() > move.targetx() && slot.game.moveLeft()) { }
-            }
-            slot.alignedPiece = slot.game.getCurrentPiece();
-        }
-
-        var result = slot.game.tick();
-
-        if (slot.mode == PlayerMode.HUMAN && result.moved()) {
-            AudioEngine.playSound(SoundEvent.MOVE);
-        } else if (result.locked()) {
-            AudioEngine.playSound(SoundEvent.forLinesCleared(result.linesCleared()));
-        }
-
-        if (result.gameOver()) {
-            AudioEngine.playSound(SoundEvent.GAME_OVER);
-            if (slot.game.getScore() > AppContext.getHighScores().getHighestScore()) {
-                AppContext.getHighScores().addRecord(new HighScoreRecord(slot.scoreName, slot.game.getScore()));
-                if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString())) {
-                    SceneManager.showError("Could not save the high scores file.");
-                }
+        if (result.gameOver() && slot.game.getScore() > AppContext.getHighScores().getHighestScore()) {
+            AppContext.getHighScores().addRecord(new HighScoreRecord(slot.scoreName, slot.game.getScore()));
+            if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString())) {
+                SceneManager.showError("Could not save the high scores file.");
             }
         }
 
         renderSlot(slot);
-        slot.lastTick = now;
     }
 
     @FXML
@@ -281,13 +214,13 @@ public class TwoPlayerTetrisController {
             // Player 1 controls
             case LEFT -> movePlayer(playerOne, () -> playerOne.game.moveLeft());
             case RIGHT -> movePlayer(playerOne, () -> playerOne.game.moveRight());
-            case DOWN -> playerOne.softDropping = true;
+            case DOWN -> playerOne.runtime.setSoftDropping(true);
             case UP -> rotatePlayer(playerOne);
 
             // Player 2 controls
             case J -> movePlayer(playerTwo, () -> playerTwo.game.moveLeft());
             case L -> movePlayer(playerTwo, () -> playerTwo.game.moveRight());
-            case K -> playerTwo.softDropping = true;
+            case K -> playerTwo.runtime.setSoftDropping(true);
             case I -> rotatePlayer(playerTwo);
 
             case P -> togglePause();
@@ -353,8 +286,8 @@ public class TwoPlayerTetrisController {
     @FXML
     private void handleKeyReleased(KeyEvent event) {
         switch (event.getCode()) {
-            case DOWN -> playerOne.softDropping = false;
-            case K -> playerTwo.softDropping = false;
+            case DOWN -> playerOne.runtime.setSoftDropping(false);
+            case K -> playerTwo.runtime.setSoftDropping(false);
             default -> {
                 return;
             }

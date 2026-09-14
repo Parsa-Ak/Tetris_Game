@@ -2,15 +2,10 @@ package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
 import com.example.oosdtetrisgroup1.ai.AiPlayer;
-import com.example.oosdtetrisgroup1.ai.Move;
 import com.example.oosdtetrisgroup1.engine.Game;
-import com.example.oosdtetrisgroup1.enums.AiMode;
-import com.example.oosdtetrisgroup1.enums.PlayerMode;
 import com.example.oosdtetrisgroup1.enums.SoundEvent;
-import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.HighScoreRecord;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
-import com.example.oosdtetrisgroup1.net.AiClient;
 import com.example.oosdtetrisgroup1.services.HighScoreSaveService;
 import com.example.oosdtetrisgroup1.ui.GameCanvas;
 import com.example.oosdtetrisgroup1.util.AppContext;
@@ -25,7 +20,6 @@ import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
-import java.io.IOException;
 import java.nio.file.Path;
 
 /**
@@ -33,14 +27,9 @@ import java.nio.file.Path;
  */
 public class TetrisController {
 
-    private static final long DEFAULT_TICKS_NANOS = 500_000_000L;
-    private static long NORMAL_TICK_NANOS = DEFAULT_TICKS_NANOS;
-    private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
-
     private TetrisConfiguration configuration;
     private final Game game;
-    private long lastTick = 0;
-    private boolean softDropping = false;
+    private final PlayerRuntime runtime;
 
     @FXML
     public Button cancelButton;
@@ -67,45 +56,10 @@ public class TetrisController {
     @FXML
     public Label lblSound;
 
-    private AiPlayer localPlayer;
-    private AiClient remotePlayer;
-    private TetronimoShape alignedPiece;
-
     public TetrisController() {
-        NORMAL_TICK_NANOS = DEFAULT_TICKS_NANOS;
         configuration = AppContext.getConfig();
         game = new Game(configuration.fieldWidth(), configuration.fieldHeight());
-
-        if(configuration.haveAiPlayer()) {
-            NORMAL_TICK_NANOS = 50_000_000L;
-            if (configuration.playerOneMode() == PlayerMode.EXTERNAL) {
-                try {
-                    remotePlayer = new AiClient(configuration.aiServerHost(), configuration.aiServerPort());
-                } catch (IOException e) {
-                    System.out.println("[TetrisController] could not connect to AI server: " + e.getMessage());
-                }
-            } else {
-                localPlayer = new AiPlayer(game);
-            }
-        }
-    }
-
-    /// Ask whichever AI is configured (remote server, then local in-process) for the
-    /// best move. Returns null (AI simply doesn't manoeuvre pieces this game) if
-    /// neither is available or the remote call fails.
-    private Move getBestMove() {
-        if (remotePlayer != null) {
-            try {
-                return remotePlayer.getBestMove(game.getBoard(), game.getCurrentPiece());
-            } catch (IOException e) {
-                System.out.println("[TetrisController] AI server call failed: " + e.getMessage());
-                return null;
-            }
-        }
-        if (localPlayer != null) {
-            return localPlayer.getBestMove();
-        }
-        return null;
+        runtime = new PlayerRuntime(game, configuration.playerOneMode(), configuration, AiPlayer.Weights.DEFAULT, "TetrisController");
     }
 
     @FXML
@@ -121,46 +75,18 @@ public class TetrisController {
         paintSoundLabel(configuration.enableSoundEffects());
         render();
 
-        alignedPiece = game.getCurrentPiece();
-
         timer = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                long interval = softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
+                var result = runtime.tick(now);
+                if (result == null) return;
 
-                if (now - lastTick >= interval) {
-
-                    if(configuration.haveAiPlayer()) {
-                        if (game.getCurrentPiece() != alignedPiece) {
-                            var move = getBestMove();
-                            if(move != null) {
-                                for (int i = 0; i < move.rotations(); i++) game.rotate();
-                                while (game.getPieceX() < move.targetx() && game.moveRight()) { }
-                                while (game.getPieceX() > move.targetx() && game.moveLeft()) { }
-                            }
-                            alignedPiece = game.getCurrentPiece();
-                        }
-                    }
-
-                    var result = game.tick();
-
-                    if (!configuration.haveAiPlayer() && result.moved()) {
-                        AudioEngine.playSound(SoundEvent.MOVE);
-                    } else if (result.locked()) {
-                        AudioEngine.playSound(SoundEvent.forLinesCleared(result.linesCleared()));
-                    }
-
-                    if (result.gameOver()) {
-                        AudioEngine.playSound(SoundEvent.GAME_OVER);
-                        if(game.getScore() > AppContext.getHighScores().getHighestScore()) {
-                            // showNameEntry() opens a nested event loop (showAndWait), which JavaFX
-                            // forbids while an animation pulse is in progress - defer until the pulse ends.
-                            Platform.runLater(() -> recordHighScore(game.getScore()));
-                        }
-                    }
-                    render();
-                    lastTick = now;
+                if (result.gameOver() && game.getScore() > AppContext.getHighScores().getHighestScore()) {
+                    // showNameEntry() opens a nested event loop (showAndWait), which JavaFX
+                    // forbids while an animation pulse is in progress - defer until the pulse ends.
+                    Platform.runLater(() -> recordHighScore(game.getScore()));
                 }
+                render();
             }
         };
         timer.start();
@@ -180,7 +106,7 @@ public class TetrisController {
         switch (event.getCode()) {
             case LEFT -> { if (game.moveLeft()) AudioEngine.playSound(SoundEvent.MOVE); }
             case RIGHT -> { if (game.moveRight()) AudioEngine.playSound(SoundEvent.MOVE); }
-            case DOWN -> softDropping = true;
+            case DOWN -> runtime.setSoftDropping(true);
             case UP -> { if (game.rotate()) AudioEngine.playSound(SoundEvent.ROTATE); }
             case P -> {
                 if(game.isPaused()) {
@@ -224,7 +150,7 @@ public class TetrisController {
     @FXML
     private void handleKeyReleased(KeyEvent event) {
         if (event.getCode() == KeyCode.DOWN) {
-            softDropping = false;
+            runtime.setSoftDropping(false);
             event.consume();
         }
     }
@@ -242,12 +168,7 @@ public class TetrisController {
         if (SceneManager.showQuitConfirmation(cancelButton)) {
             this.timer.stop();
             AudioEngine.stopMusic();
-            if (remotePlayer != null) {
-                try {
-                    remotePlayer.close();
-                } catch (IOException ignored) {
-                }
-            }
+            runtime.close();
             SceneManager.show("main.fxml", Constants.APP_TITLE);
         } else {
             AudioEngine.resume();
