@@ -6,7 +6,6 @@ import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 
 /**
  * Controller for the main view

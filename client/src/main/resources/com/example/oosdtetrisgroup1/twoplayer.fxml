@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
+<?import com.example.oosdtetrisgroup1.ui.GameCanvas?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
-
-<?import javafx.scene.canvas.Canvas?>
-<?import com.example.oosdtetrisgroup1.ui.GameCanvas?>
 <StackPane fx:id="root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.example.oosdtetrisgroup1.controller.TwoPlayerTetrisController"
            focusTraversable="true" onKeyPressed="#handleKeyPressed" onKeyReleased="#handleKeyReleased">

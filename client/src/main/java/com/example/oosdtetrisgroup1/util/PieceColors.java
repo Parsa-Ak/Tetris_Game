@@ -2,13 +2,7 @@ package com.example.oosdtetrisgroup1.util;
 
 import com.example.oosdtetrisgroup1.enums.PieceColor;
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
-import com.example.oosdtetrisgroup1.model.IShape;
-import com.example.oosdtetrisgroup1.model.JShape;
-import com.example.oosdtetrisgroup1.model.LShape;
-import com.example.oosdtetrisgroup1.model.OShape;
-import com.example.oosdtetrisgroup1.model.SShape;
-import com.example.oosdtetrisgroup1.model.TShape;
-import com.example.oosdtetrisgroup1.model.ZShape;
+import com.example.oosdtetrisgroup1.model.*;
 import javafx.scene.paint.Color;
 
 /**

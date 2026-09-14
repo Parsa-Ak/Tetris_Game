@@ -2,9 +2,7 @@ package com.example.oosdtetrisgroup1.ui;
 
 import com.example.oosdtetrisgroup1.engine.Board;
 import com.example.oosdtetrisgroup1.engine.Game;
-import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
-import com.example.oosdtetrisgroup1.model.Tetronimo;
 import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.PieceColors;
 import javafx.scene.canvas.Canvas;

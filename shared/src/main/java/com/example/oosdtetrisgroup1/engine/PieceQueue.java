@@ -4,11 +4,7 @@ import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.util.TetronimoFactory;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 /// A source of upcoming pieces, shared between one or more independent consumers via
 /// [Lane]s. A single instance can be handed to multiple [Game]s (e.g. two-player mode)

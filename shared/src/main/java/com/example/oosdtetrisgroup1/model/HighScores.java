@@ -3,8 +3,8 @@ package com.example.oosdtetrisgroup1.model;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class HighScores {
