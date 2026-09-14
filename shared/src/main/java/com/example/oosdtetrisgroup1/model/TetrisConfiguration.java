@@ -37,6 +37,21 @@ public record TetrisConfiguration(
         this(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.AI, AiNetDefaults.DEFAULT_HOST, AiNetDefaults.DEFAULT_PORT);
     }
 
+    /// Copy this configuration with a new field width
+    public TetrisConfiguration withFieldWidth(int fieldWidth) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
+    }
+
+    /// Copy this configuration with a new field height
+    public TetrisConfiguration withFieldHeight(int fieldHeight) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
+    }
+
+    /// Copy this configuration with a new starting game level
+    public TetrisConfiguration withGameLevel(int gameLevel) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
+    }
+
     /// Copy this configuration with music toggled
     ///
     /// @param enableMusic The new value for enableMusic
@@ -50,6 +65,31 @@ public record TetrisConfiguration(
     /// @param enableSoundEffects The new value for enableSoundEffects
     /// @return A new configuration with every other field unchanged
     public TetrisConfiguration withSoundEffects(boolean enableSoundEffects) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
+    }
+
+    /// Copy this configuration with extended (two-player) mode toggled
+    public TetrisConfiguration withExtendedMode(boolean extendedMode) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
+    }
+
+    /// Copy this configuration with a new player one mode
+    public TetrisConfiguration withPlayerOneMode(PlayerMode playerOneMode) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
+    }
+
+    /// Copy this configuration with a new player two mode
+    public TetrisConfiguration withPlayerTwoMode(PlayerMode playerTwoMode) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
+    }
+
+    /// Copy this configuration with a new AI server host
+    public TetrisConfiguration withAiServerHost(String aiServerHost) {
+        return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
+    }
+
+    /// Copy this configuration with a new AI server port
+    public TetrisConfiguration withAiServerPort(int aiServerPort) {
         return new TetrisConfiguration(fieldWidth, fieldHeight, gameLevel, enableMusic, enableSoundEffects, extendedMode, playerOneMode, playerTwoMode, aiServerHost, aiServerPort);
     }
 

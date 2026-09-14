@@ -19,7 +19,7 @@ public class Board {
     ///
     /// @param totalColumns The width of the board
     /// @param totalHeight  The height of the board
-    public Board(int totalHeight, int totalColumns) {
+    public Board(int totalColumns, int totalHeight) {
         this.width = totalColumns;
         this.height = totalHeight;
         this.grid = new int[totalHeight][totalColumns];
@@ -30,10 +30,10 @@ public class Board {
 
     /// Reconstruct a board from a wire-transferred grid snapshot
     ///
-    /// @param totalHeight The height of the board
     /// @param totalColumns The width of the board
+    /// @param totalHeight The height of the board
     /// @param grid The grid state to reconstruct into this board
-    public Board(int totalHeight, int totalColumns, int[][] grid) {
+    public Board(int totalColumns, int totalHeight, int[][] grid) {
         this.width = totalColumns;
         this.height = totalHeight;
         this.grid = grid;
@@ -143,7 +143,7 @@ public class Board {
     /// Get a copy of the board
     /// @return a copy of the current board
     public Board copy() {
-        var clone = new Board(this.height, this.width);
+        var clone = new Board(this.width, this.height);
         for(int row = 0; row < height; row++) {
             System.arraycopy(grid[row], 0, clone.grid[row], 0, width);
         }

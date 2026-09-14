@@ -56,7 +56,7 @@ public class Game {
     /// @param startingLevel The level the game begins at, before any lines are cleared
     /// @param pieceLane    The lane to draw spawned pieces from
     public Game(int width, int height, int startingLevel, PieceQueue.Lane pieceLane) {
-        this.board = new Board(height, width);
+        this.board = new Board(width, height);
         this.startingLevel = startingLevel;
         this.pieceLane = pieceLane;
         this.spawnPiece();

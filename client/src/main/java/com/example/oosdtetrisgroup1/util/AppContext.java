@@ -8,12 +8,20 @@ import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
  */
 public final class AppContext {
 
-    private static TetrisConfiguration config = TetrisConfiguration.DEFAULT;
-    private static HighScores highScores = new HighScores();
+    private static final AppContext instance = new AppContext();
 
-    private static String applicationPath;
+    private TetrisConfiguration config = TetrisConfiguration.DEFAULT;
+    private HighScores highScores = new HighScores();
+    private String applicationPath;
 
     private AppContext() {
+    }
+
+    /// Return the single shared instance of the application context
+    ///
+    /// @return The singleton instance
+    public static AppContext getInstance() {
+        return instance;
     }
 
     /// Return the directory the application was launched from, used to resolve
@@ -21,39 +29,39 @@ public final class AppContext {
     ///
     /// @return The application's working directory
     public static String getApplicationPath() {
-        return applicationPath;
+        return instance.applicationPath;
     }
 
     /// Set the directory the application was launched from
     ///
     /// @param applicationPath The application's working directory
     public static void setApplicationPath(String applicationPath) {
-        AppContext.applicationPath = applicationPath;
+        instance.applicationPath = applicationPath;
     }
 
     /// Return the current configuration
     ///
     /// @return The current configuration
     public static TetrisConfiguration getConfig() {
-        return config;
+        return instance.config;
     }
 
     /// Set the configuration to a new copy
     ///
     /// @param newConfig The new configuration to change to
     public static void setConfig(TetrisConfiguration newConfig) {
-        config = newConfig;
+        instance.config = newConfig;
     }
 
     /// Load the current high scores from disk
     /// @param newHighScores - the current high scores
     public static void setHighScores(HighScores newHighScores) {
-        highScores = newHighScores;
+        instance.highScores = newHighScores;
     }
 
     /// Return the current high scores
     /// @return The current high score records
     public static HighScores getHighScores() {
-        return highScores;
+        return instance.highScores;
     }
 }

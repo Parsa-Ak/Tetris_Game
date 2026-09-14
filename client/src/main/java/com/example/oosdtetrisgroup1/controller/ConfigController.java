@@ -89,18 +89,15 @@ public class ConfigController {
      * Update the config with new values
      */
     private void setConfig() {
-        AppContext.setConfig(new TetrisConfiguration(
-                (int) fieldWidth.getValue(),
-                (int) fieldHeight.getValue(),
-                (int) gameLevel.getValue(),
-                music.isSelected(),
-                soundEffect.isSelected(),
-                extendedMode.isSelected(),
-                playerOneMode,
-                playerTwoMode,
-                this.config.aiServerHost(),
-                this.config.aiServerPort()
-        ));
+        AppContext.setConfig(config
+                .withFieldWidth((int) fieldWidth.getValue())
+                .withFieldHeight((int) fieldHeight.getValue())
+                .withGameLevel((int) gameLevel.getValue())
+                .withMusic(music.isSelected())
+                .withSoundEffects(soundEffect.isSelected())
+                .withExtendedMode(extendedMode.isSelected())
+                .withPlayerOneMode(playerOneMode)
+                .withPlayerTwoMode(playerTwoMode));
         this.config = AppContext.getConfig();
         this.updateLabelValues();
     }
