@@ -82,6 +82,24 @@ public class TwoPlayerTetrisController {
     private Label statusLabelTwo;
 
     @FXML
+    private Label typeLabelOne;
+
+    @FXML
+    private Label typeLabelTwo;
+
+    @FXML
+    private Label levelLabelOne;
+
+    @FXML
+    private Label levelLabelTwo;
+
+    @FXML
+    private Label linesLabelOne;
+
+    @FXML
+    private Label linesLabelTwo;
+
+    @FXML
     private Canvas nextPieceCanvasOne;
 
     @FXML
@@ -104,6 +122,9 @@ public class TwoPlayerTetrisController {
         final GameCanvas canvas;
         final Label scoreLabel;
         final Label statusLabel;
+        final Label typeLabel;
+        final Label levelLabel;
+        final Label linesLabel;
         final Canvas nextCanvas;
         final String scoreName;
         AiPlayer localAi;
@@ -113,12 +134,16 @@ public class TwoPlayerTetrisController {
         long lastTick;
 
         PlayerSlot(Game game, PlayerMode mode, GameCanvas canvas, Label scoreLabel, Label statusLabel,
-                   Canvas nextCanvas, String scoreName, TetrisConfiguration configuration, AiPlayer.Weights aiWeights) {
+                   Label typeLabel, Label levelLabel, Label linesLabel, Canvas nextCanvas, String scoreName,
+                   TetrisConfiguration configuration, AiPlayer.Weights aiWeights) {
             this.game = game;
             this.mode = mode;
             this.canvas = canvas;
             this.scoreLabel = scoreLabel;
             this.statusLabel = statusLabel;
+            this.typeLabel = typeLabel;
+            this.levelLabel = levelLabel;
+            this.linesLabel = linesLabel;
             this.nextCanvas = nextCanvas;
             this.scoreName = scoreName;
             this.alignedPiece = game.getCurrentPiece();
@@ -176,10 +201,12 @@ public class TwoPlayerTetrisController {
         PieceQueue.Lane laneTwo = sharedQueue.newLane();
         // Give each AI a different scoring personality so an AI-vs-AI match doesn't
         // just mirror the same moves on both boards, even with identical pieces.
-        playerOne = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), laneOne),
-                configuration.playerOneMode(), canvasOne, scoreLabelOne, statusLabelOne, nextPieceCanvasOne, "Player 1", configuration, AiPlayer.Weights.DEFAULT);
-        playerTwo = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), laneTwo),
-                configuration.playerTwoMode(), canvasTwo, scoreLabelTwo, statusLabelTwo, nextPieceCanvasTwo, "Player 2", configuration, AiPlayer.Weights.AGGRESSIVE);
+        playerOne = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), configuration.gameLevel(), laneOne),
+                configuration.playerOneMode(), canvasOne, scoreLabelOne, statusLabelOne, typeLabelOne, levelLabelOne, linesLabelOne,
+                nextPieceCanvasOne, "Player 1", configuration, AiPlayer.Weights.DEFAULT);
+        playerTwo = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), configuration.gameLevel(), laneTwo),
+                configuration.playerTwoMode(), canvasTwo, scoreLabelTwo, statusLabelTwo, typeLabelTwo, levelLabelTwo, linesLabelTwo,
+                nextPieceCanvasTwo, "Player 2", configuration, AiPlayer.Weights.AGGRESSIVE);
 
         // requestFocus() is a no-op until root is attached to a Scene, which happens
         // after initialize() returns (SceneManager.show() sets the scene next) - defer it.
@@ -337,7 +364,18 @@ public class TwoPlayerTetrisController {
         slot.canvas.render(slot.game);
         slot.scoreLabel.setText(String.valueOf(slot.game.getScore()));
         slot.statusLabel.setText(slot.game.isGameOver() ? "GAME OVER" : "");
+        slot.typeLabel.setText(displayName(slot.mode));
+        slot.levelLabel.setText("Level " + slot.game.getCurrentLevel() + " (Start " + slot.game.getStartingLevel() + ")");
+        slot.linesLabel.setText("Lines: " + slot.game.getLinesCleared());
         renderNextPiece(slot.nextCanvas, slot.game.getNextPiece());
+    }
+
+    private static String displayName(PlayerMode mode) {
+        return switch (mode) {
+            case HUMAN -> "Human";
+            case AI -> "AI";
+            case EXTERNAL -> "Remote AI";
+        };
     }
 
     /// Draw a player's own upcoming piece in their "next" preview

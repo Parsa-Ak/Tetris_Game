@@ -18,14 +18,19 @@ public class Game {
     private int rotationState; // 0=spawn, 1=R, 2=2, 3=L; per SRS
     private boolean gameOver;
     private int score;
+    private int linesCleared;
+    private final int startingLevel;
     private boolean isPaused = false;
+
+    /// How many lines must be cleared to advance one level
+    private static final int LINES_PER_LEVEL = 10;
 
     /// Create a board with the given width and height, drawing pieces from its own queue
     ///
     /// @param width  The width of the board
     /// @param height The height of the board
     public Game(int width, int height) {
-        this(width, height, new PieceQueue().newLane());
+        this(width, height, 1, new PieceQueue().newLane());
     }
 
     /// Create a board with the given width and height, drawing pieces from the given
@@ -40,7 +45,19 @@ public class Game {
     /// @param height    The height of the board
     /// @param pieceLane The lane to draw spawned pieces from
     public Game(int width, int height, PieceQueue.Lane pieceLane) {
+        this(width, height, 1, pieceLane);
+    }
+
+    /// Create a board with the given width, height and starting level, drawing pieces
+    /// from the given lane. See [#Game(int,int,PieceQueue.Lane)] for how lanes are shared.
+    ///
+    /// @param width        The width of the board
+    /// @param height       The height of the board
+    /// @param startingLevel The level the game begins at, before any lines are cleared
+    /// @param pieceLane    The lane to draw spawned pieces from
+    public Game(int width, int height, int startingLevel, PieceQueue.Lane pieceLane) {
         this.board = new Board(height, width);
+        this.startingLevel = startingLevel;
         this.pieceLane = pieceLane;
         this.spawnPiece();
     }
@@ -71,6 +88,7 @@ public class Game {
             board.lockPiece(currentPiece, pieceX, pieceY);
             int cleared = board.clearFullLines();
             score += cleared * 100;
+            linesCleared += cleared;
             spawnPiece();
             return TickResult.locked(cleared, gameOver);
         }
@@ -164,6 +182,27 @@ public class Game {
     /// @return The score for the current user
     public int getScore() {
         return score;
+    }
+
+    /// Get the total number of lines cleared so far
+    ///
+    /// @return the count of lines cleared
+    public int getLinesCleared() {
+        return linesCleared;
+    }
+
+    /// Get the level this game began at
+    ///
+    /// @return the starting level
+    public int getStartingLevel() {
+        return startingLevel;
+    }
+
+    /// Get the current level, which rises by one for every [#LINES_PER_LEVEL] lines cleared
+    ///
+    /// @return the current level
+    public int getCurrentLevel() {
+        return startingLevel + linesCleared / LINES_PER_LEVEL;
     }
 
     /// Check if the game is over

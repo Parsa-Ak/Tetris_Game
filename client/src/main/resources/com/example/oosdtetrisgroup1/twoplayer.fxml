@@ -28,7 +28,10 @@
         <HBox alignment="TOP_CENTER" spacing="24.0">
             <VBox alignment="TOP_CENTER" spacing="12.0" styleClass="score-panel">
                 <Label styleClass="panel-heading" text="PLAYER 1" />
+                <Label fx:id="typeLabelOne" styleClass="hint-text" />
                 <Label fx:id="scoreLabelOne" styleClass="score-value" text="0" />
+                <Label fx:id="levelLabelOne" styleClass="hint-text" />
+                <Label fx:id="linesLabelOne" styleClass="hint-text" />
                 <Label fx:id="statusLabelOne" styleClass="status-label" />
                 <Label styleClass="panel-heading" text="NEXT" />
                 <Canvas fx:id="nextPieceCanvasOne" height="80.0" width="80.0" />
@@ -40,7 +43,10 @@
 
             <VBox alignment="TOP_CENTER" spacing="12.0" styleClass="score-panel">
                 <Label styleClass="panel-heading" text="PLAYER 2" />
+                <Label fx:id="typeLabelTwo" styleClass="hint-text" />
                 <Label fx:id="scoreLabelTwo" styleClass="score-value" text="0" />
+                <Label fx:id="levelLabelTwo" styleClass="hint-text" />
+                <Label fx:id="linesLabelTwo" styleClass="hint-text" />
                 <Label fx:id="statusLabelTwo" styleClass="status-label" />
                 <Label styleClass="panel-heading" text="NEXT" />
                 <Canvas fx:id="nextPieceCanvasTwo" height="80.0" width="80.0" />
