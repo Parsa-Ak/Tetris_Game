@@ -113,7 +113,7 @@ public class TwoPlayerTetrisController {
         long lastTick;
 
         PlayerSlot(Game game, PlayerMode mode, GameCanvas canvas, Label scoreLabel, Label statusLabel,
-                   Canvas nextCanvas, String scoreName, TetrisConfiguration configuration) {
+                   Canvas nextCanvas, String scoreName, TetrisConfiguration configuration, AiPlayer.Weights aiWeights) {
             this.game = game;
             this.mode = mode;
             this.canvas = canvas;
@@ -124,7 +124,7 @@ public class TwoPlayerTetrisController {
             this.alignedPiece = game.getCurrentPiece();
 
             if (mode == PlayerMode.AI) {
-                localAi = new AiPlayer(game);
+                localAi = new AiPlayer(game, aiWeights);
             } else if (mode == PlayerMode.EXTERNAL) {
                 try {
                     remoteAi = new AiClient(configuration.aiServerHost(), configuration.aiServerPort());
@@ -174,10 +174,12 @@ public class TwoPlayerTetrisController {
         // whatever player one was just given.
         PieceQueue.Lane laneOne = sharedQueue.newLane();
         PieceQueue.Lane laneTwo = sharedQueue.newLane();
+        // Give each AI a different scoring personality so an AI-vs-AI match doesn't
+        // just mirror the same moves on both boards, even with identical pieces.
         playerOne = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), laneOne),
-                configuration.playerOneMode(), canvasOne, scoreLabelOne, statusLabelOne, nextPieceCanvasOne, "Player 1", configuration);
+                configuration.playerOneMode(), canvasOne, scoreLabelOne, statusLabelOne, nextPieceCanvasOne, "Player 1", configuration, AiPlayer.Weights.DEFAULT);
         playerTwo = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), laneTwo),
-                configuration.playerTwoMode(), canvasTwo, scoreLabelTwo, statusLabelTwo, nextPieceCanvasTwo, "Player 2", configuration);
+                configuration.playerTwoMode(), canvasTwo, scoreLabelTwo, statusLabelTwo, nextPieceCanvasTwo, "Player 2", configuration, AiPlayer.Weights.AGGRESSIVE);
 
         // requestFocus() is a no-op until root is attached to a Scene, which happens
         // after initialize() returns (SceneManager.show() sets the scene next) - defer it.
