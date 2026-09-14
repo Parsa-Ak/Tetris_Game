@@ -153,16 +153,9 @@ public class TetrisController {
                     if (result.gameOver()) {
                         AudioEngine.playSound(SoundEvent.GAME_OVER);
                         if(game.getScore() > AppContext.getHighScores().getHighestScore()) {
-                            if(AppContext.getConfig().haveAiPlayer()) {
-                                AppContext.getHighScores().addRecord(new HighScoreRecord("AI", game.getScore()));
-                            }
-                            else {
-                                // TODO: Prompt user for their name
-                                AppContext.getHighScores().addRecord(new HighScoreRecord("Player", game.getScore()));
-                            }
-                            if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString())) {
-                                SceneManager.showError("Could not save the high scores file.");
-                            }
+                            // showNameEntry() opens a nested event loop (showAndWait), which JavaFX
+                            // forbids while an animation pulse is in progress - defer until the pulse ends.
+                            Platform.runLater(() -> recordHighScore(game.getScore()));
                         }
                     }
                     render();
@@ -172,6 +165,14 @@ public class TetrisController {
         };
         timer.start();
         AudioEngine.startMusic();
+    }
+
+    private void recordHighScore(int score) {
+        var name = AppContext.getConfig().haveAiPlayer() ? "AI" : SceneManager.showNameEntry(cancelButton);
+        AppContext.getHighScores().addRecord(new HighScoreRecord(name, score));
+        if (!new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString())) {
+            SceneManager.showError("Could not save the high scores file.");
+        }
     }
 
     @FXML
