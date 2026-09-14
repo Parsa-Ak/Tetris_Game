@@ -6,6 +6,17 @@ The application has 2 primary purposes:
 1) A game engine representing the current game state
 2) A UI that can render the engine stage and assist in changing engine state
 
+### Modules
+The codebase is split into 3 Maven modules:
+
+* `shared` - the game engine, AI, and model classes. No JavaFX dependency, so it can run inside the server.
+* `client` - the JavaFX UI (controllers, FXML, canvas rendering, audio). Depends on `shared`.
+* `server` - hosts the AI behind a plain TCP socket so the client can optionally delegate move calculations to a
+  separate process instead of running the AI in-process. Depends on `shared`, no JavaFX.
+
+The client picks between running the AI in-process (`AiMode.LOCAL`) or delegating to a running server
+(`AiMode.REMOTE`, via `AiClient` talking to the server's `AiServer`) based on `TetrisConfiguration`.
+
 ### Scene Manager
 I have decided to talk about the scene manager as a separate conversion piece.
 It's role is to swap out the scene in a stage at runtime. Think of a stage like a window and the
