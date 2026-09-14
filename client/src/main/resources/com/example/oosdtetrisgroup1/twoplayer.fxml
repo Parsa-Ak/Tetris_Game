@@ -21,33 +21,34 @@
                 <Label styleClass="game-sounds" fx:id="lblMusic"/>
                 <Label styleClass="game-sounds" fx:id="lblSound"/>
             </HBox>
+            <Label fx:id="pauseLabel" styleClass="pause-label"/>
+            <Label fx:id="pauseHintLabel" styleClass="hint-text" wrapText="true" textAlignment="CENTER"/>
         </VBox>
 
         <HBox alignment="TOP_CENTER" spacing="24.0">
-            <VBox alignment="CENTER" spacing="12.0">
+            <VBox alignment="TOP_CENTER" spacing="12.0" styleClass="score-panel">
                 <Label styleClass="panel-heading" text="PLAYER 1" />
-                <StackPane styleClass="canvas-frame">
-                    <GameCanvas fx:id="canvasOne"/>
-                </StackPane>
                 <Label fx:id="scoreLabelOne" styleClass="score-value" text="0" />
                 <Label fx:id="statusLabelOne" styleClass="status-label" />
-            </VBox>
-
-            <VBox alignment="TOP_CENTER" spacing="18.0" styleClass="score-panel">
                 <Label styleClass="panel-heading" text="NEXT" />
-                <Canvas fx:id="nextPieceCanvas" height="120.0" width="120.0" />
-                <Label fx:id="pauseLabel" styleClass="pause-label"/>
-                <Label fx:id="pauseHintLabel" styleClass="hint-text" wrapText="true" textAlignment="CENTER"/>
+                <Canvas fx:id="nextPieceCanvasOne" height="80.0" width="80.0" />
             </VBox>
 
-            <VBox alignment="CENTER" spacing="12.0">
+            <StackPane styleClass="canvas-frame">
+                <GameCanvas fx:id="canvasOne"/>
+            </StackPane>
+
+            <VBox alignment="TOP_CENTER" spacing="12.0" styleClass="score-panel">
                 <Label styleClass="panel-heading" text="PLAYER 2" />
-                <StackPane styleClass="canvas-frame">
-                    <GameCanvas fx:id="canvasTwo"/>
-                </StackPane>
                 <Label fx:id="scoreLabelTwo" styleClass="score-value" text="0" />
                 <Label fx:id="statusLabelTwo" styleClass="status-label" />
+                <Label styleClass="panel-heading" text="NEXT" />
+                <Canvas fx:id="nextPieceCanvasTwo" height="80.0" width="80.0" />
             </VBox>
+
+            <StackPane styleClass="canvas-frame">
+                <GameCanvas fx:id="canvasTwo"/>
+            </StackPane>
         </HBox>
 
         <Button fx:id="cancelButton" text="Back" onAction="#onBack"/>

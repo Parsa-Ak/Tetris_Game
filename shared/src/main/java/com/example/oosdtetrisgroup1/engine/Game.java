@@ -11,7 +11,7 @@ import com.example.oosdtetrisgroup1.util.WallKickTable;
 public class Game {
 
     private final Board board;
-    private final PieceQueue pieceQueue;
+    private final PieceQueue.Lane pieceLane;
     private TetronimoShape currentPiece;
     private int pieceX;
     private int pieceY;
@@ -25,25 +25,29 @@ public class Game {
     /// @param width  The width of the board
     /// @param height The height of the board
     public Game(int width, int height) {
-        this(width, height, new PieceQueue());
+        this(width, height, new PieceQueue().newLane());
     }
 
     /// Create a board with the given width and height, drawing pieces from the given
-    /// queue. Pass the same queue into multiple games (e.g. two-player mode) so they
-    /// share the same upcoming piece order.
+    /// lane. Get one lane per game from the same [PieceQueue] (e.g. two-player mode)
+    /// so they share the same upcoming piece order, even though each game consumes it
+    /// at its own pace. Call [PieceQueue#newLane()] for every game up front, before
+    /// constructing any of them - a lane only sees pieces generated after it joined,
+    /// so registering it late would permanently skip whatever was already spawned for
+    /// the others.
     ///
-    /// @param width      The width of the board
-    /// @param height     The height of the board
-    /// @param pieceQueue The queue to draw spawned pieces from
-    public Game(int width, int height, PieceQueue pieceQueue) {
+    /// @param width     The width of the board
+    /// @param height    The height of the board
+    /// @param pieceLane The lane to draw spawned pieces from
+    public Game(int width, int height, PieceQueue.Lane pieceLane) {
         this.board = new Board(height, width);
-        this.pieceQueue = pieceQueue;
+        this.pieceLane = pieceLane;
         this.spawnPiece();
     }
 
     /// Spawn a new piece inside the board
     public void spawnPiece() {
-        this.currentPiece = pieceQueue.takeNext();
+        this.currentPiece = pieceLane.takeNext();
         this.pieceX = (board.getWidth() - currentPiece.getBlocks()[0].length) / 2;
         this.pieceY = 0;
         this.rotationState = 0;
@@ -139,7 +143,7 @@ public class Game {
     ///
     /// @return the upcoming piece from this game's queue
     public TetronimoShape getNextPiece() {
-        return pieceQueue.peekNext();
+        return pieceLane.peekNext();
     }
 
     /// Get the X coordinate of the piece (the row)

@@ -35,13 +35,14 @@ import java.nio.file.Path;
 
 /// Controller for the two-player tetris view. Each player has their own board and
 /// progresses at their own pace, but both draw pieces from the same shared
-/// [PieceQueue] so the "next piece" is the same sequence for both.
+/// [PieceQueue], via their own lane, so both players see the exact same piece
+/// sequence regardless of how fast either one is playing.
 public class TwoPlayerTetrisController {
 
     private static final long NORMAL_TICK_NANOS = 500_000_000L;
     private static final long AI_TICK_NANOS = 50_000_000L;
     private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
-    private static final int PREVIEW_TILE_SIZE = 26;
+    private static final int PREVIEW_TILE_SIZE = 18;
 
     private TetrisConfiguration configuration = AppContext.getConfig();
     private final PieceQueue sharedQueue = new PieceQueue();
@@ -81,7 +82,10 @@ public class TwoPlayerTetrisController {
     private Label statusLabelTwo;
 
     @FXML
-    private Canvas nextPieceCanvas;
+    private Canvas nextPieceCanvasOne;
+
+    @FXML
+    private Canvas nextPieceCanvasTwo;
 
     @FXML
     public Label lblMusic;
@@ -100,6 +104,7 @@ public class TwoPlayerTetrisController {
         final GameCanvas canvas;
         final Label scoreLabel;
         final Label statusLabel;
+        final Canvas nextCanvas;
         final String scoreName;
         AiPlayer localAi;
         AiClient remoteAi;
@@ -108,12 +113,13 @@ public class TwoPlayerTetrisController {
         long lastTick;
 
         PlayerSlot(Game game, PlayerMode mode, GameCanvas canvas, Label scoreLabel, Label statusLabel,
-                   String scoreName, TetrisConfiguration configuration) {
+                   Canvas nextCanvas, String scoreName, TetrisConfiguration configuration) {
             this.game = game;
             this.mode = mode;
             this.canvas = canvas;
             this.scoreLabel = scoreLabel;
             this.statusLabel = statusLabel;
+            this.nextCanvas = nextCanvas;
             this.scoreName = scoreName;
             this.alignedPiece = game.getCurrentPiece();
 
@@ -162,10 +168,16 @@ public class TwoPlayerTetrisController {
 
     @FXML
     public void initialize() {
-        playerOne = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), sharedQueue),
-                configuration.playerOneMode(), canvasOne, scoreLabelOne, statusLabelOne, "Player 1", configuration);
-        playerTwo = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), sharedQueue),
-                configuration.playerTwoMode(), canvasTwo, scoreLabelTwo, statusLabelTwo, "Player 2", configuration);
+        // Both lanes must exist before either Game spawns a piece - a lane only
+        // receives pieces generated after it's registered, so creating player two's
+        // lane after player one's Game has already spawned would permanently skip
+        // whatever player one was just given.
+        PieceQueue.Lane laneOne = sharedQueue.newLane();
+        PieceQueue.Lane laneTwo = sharedQueue.newLane();
+        playerOne = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), laneOne),
+                configuration.playerOneMode(), canvasOne, scoreLabelOne, statusLabelOne, nextPieceCanvasOne, "Player 1", configuration);
+        playerTwo = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), laneTwo),
+                configuration.playerTwoMode(), canvasTwo, scoreLabelTwo, statusLabelTwo, nextPieceCanvasTwo, "Player 2", configuration);
 
         // requestFocus() is a no-op until root is attached to a Scene, which happens
         // after initialize() returns (SceneManager.show() sets the scene next) - defer it.
@@ -174,7 +186,6 @@ public class TwoPlayerTetrisController {
         paintSoundLabel(configuration.enableSoundEffects());
         renderSlot(playerOne);
         renderSlot(playerTwo);
-        renderNextPiece();
 
 
         if(configuration.playerOneMode() ==  PlayerMode.AI && configuration.playerTwoMode() ==  PlayerMode.AI) {
@@ -193,7 +204,6 @@ public class TwoPlayerTetrisController {
             public void handle(long now) {
                 tickSlot(playerOne, now);
                 tickSlot(playerTwo, now);
-                renderNextPiece();
             }
         };
         timer.start();
@@ -325,11 +335,11 @@ public class TwoPlayerTetrisController {
         slot.canvas.render(slot.game);
         slot.scoreLabel.setText(String.valueOf(slot.game.getScore()));
         slot.statusLabel.setText(slot.game.isGameOver() ? "GAME OVER" : "");
+        renderNextPiece(slot.nextCanvas, slot.game.getNextPiece());
     }
 
-    /// Draw the piece shared between both players in the centre "next" preview
-    private void renderNextPiece() {
-        TetronimoShape piece = sharedQueue.peekNext();
+    /// Draw a player's own upcoming piece in their "next" preview
+    private void renderNextPiece(Canvas nextPieceCanvas, TetronimoShape piece) {
         GraphicsContext gc = nextPieceCanvas.getGraphicsContext2D();
         double width = nextPieceCanvas.getWidth();
         double height = nextPieceCanvas.getHeight();
