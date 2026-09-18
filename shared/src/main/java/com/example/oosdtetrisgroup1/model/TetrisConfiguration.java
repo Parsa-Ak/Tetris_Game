@@ -1,6 +1,5 @@
 package com.example.oosdtetrisgroup1.model;
 
-import com.example.oosdtetrisgroup1.enums.AiMode;
 import com.example.oosdtetrisgroup1.enums.PlayerMode;
 import com.example.oosdtetrisgroup1.net.AiNetDefaults;
 
