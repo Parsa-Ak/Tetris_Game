@@ -6,8 +6,8 @@ import com.example.oosdtetrisgroup1.model.HighScores;
 public final class HighScoreSaveService extends BaseJsonService implements JsonWriter<HighScores> {
 
     @Override
-    public void write(HighScores scores, String fn) {
+    public boolean write(HighScores scores, String fn) {
         var json = gson.toJson(scores);
-        writeJson(fn, json);
+        return writeJson(fn, json);
     }
 }

@@ -11,9 +11,24 @@ public final class AppContext {
     private static TetrisConfiguration config = TetrisConfiguration.DEFAULT;
     private static HighScores highScores = new HighScores();
 
-    public static String ApplicationPath;
+    private static String applicationPath;
 
     private AppContext() {
+    }
+
+    /// Return the directory the application was launched from, used to resolve
+    /// the config/high-score save file paths
+    ///
+    /// @return The application's working directory
+    public static String getApplicationPath() {
+        return applicationPath;
+    }
+
+    /// Set the directory the application was launched from
+    ///
+    /// @param applicationPath The application's working directory
+    public static void setApplicationPath(String applicationPath) {
+        AppContext.applicationPath = applicationPath;
     }
 
     /// Return the current configuration

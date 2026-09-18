@@ -4,40 +4,67 @@ import com.example.oosdtetrisgroup1.ai.Move;
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.Tetronimo;
-import com.example.oosdtetrisgroup1.util.TetronimoFactory;
 import com.example.oosdtetrisgroup1.util.WallKickTable;
-
-import java.util.Random;
 
 /// This is the Tetris game logic. It controls the game is not
 /// dependent on any UI code for it to work
 public class Game {
 
-    private final Random rnd = new Random();
     private final Board board;
+    private final PieceQueue.Lane pieceLane;
     private TetronimoShape currentPiece;
     private int pieceX;
     private int pieceY;
     private int rotationState; // 0=spawn, 1=R, 2=2, 3=L; per SRS
     private boolean gameOver;
     private int score;
+    private int linesCleared;
+    private final int startingLevel;
     private boolean isPaused = false;
 
-    /// Create a board with the given width and height
+    /// How many lines must be cleared to advance one level
+    private static final int LINES_PER_LEVEL = 10;
+
+    /// Create a board with the given width and height, drawing pieces from its own queue
     ///
     /// @param width  The width of the board
     /// @param height The height of the board
     public Game(int width, int height) {
+        this(width, height, 1, new PieceQueue().newLane());
+    }
+
+    /// Create a board with the given width and height, drawing pieces from the given
+    /// lane. Get one lane per game from the same [PieceQueue] (e.g. two-player mode)
+    /// so they share the same upcoming piece order, even though each game consumes it
+    /// at its own pace. Call [PieceQueue#newLane()] for every game up front, before
+    /// constructing any of them - a lane only sees pieces generated after it joined,
+    /// so registering it late would permanently skip whatever was already spawned for
+    /// the others.
+    ///
+    /// @param width     The width of the board
+    /// @param height    The height of the board
+    /// @param pieceLane The lane to draw spawned pieces from
+    public Game(int width, int height, PieceQueue.Lane pieceLane) {
+        this(width, height, 1, pieceLane);
+    }
+
+    /// Create a board with the given width, height and starting level, drawing pieces
+    /// from the given lane. See [#Game(int,int,PieceQueue.Lane)] for how lanes are shared.
+    ///
+    /// @param width        The width of the board
+    /// @param height       The height of the board
+    /// @param startingLevel The level the game begins at, before any lines are cleared
+    /// @param pieceLane    The lane to draw spawned pieces from
+    public Game(int width, int height, int startingLevel, PieceQueue.Lane pieceLane) {
         this.board = new Board(height, width);
+        this.startingLevel = startingLevel;
+        this.pieceLane = pieceLane;
         this.spawnPiece();
     }
 
     /// Spawn a new piece inside the board
     public void spawnPiece() {
-        var values = TetronimoType.values();
-        var idx = rnd.nextInt(0, values.length);
-        var type = values[idx];
-        this.currentPiece = TetronimoFactory.generate(type);
+        this.currentPiece = pieceLane.takeNext();
         this.pieceX = (board.getWidth() - currentPiece.getBlocks()[0].length) / 2;
         this.pieceY = 0;
         this.rotationState = 0;
@@ -61,6 +88,7 @@ public class Game {
             board.lockPiece(currentPiece, pieceX, pieceY);
             int cleared = board.clearFullLines();
             score += cleared * 100;
+            linesCleared += cleared;
             spawnPiece();
             return TickResult.locked(cleared, gameOver);
         }
@@ -129,6 +157,13 @@ public class Game {
         return currentPiece;
     }
 
+    /// Get the piece that will spawn next
+    ///
+    /// @return the upcoming piece from this game's queue
+    public TetronimoShape getNextPiece() {
+        return pieceLane.peekNext();
+    }
+
     /// Get the X coordinate of the piece (the row)
     /// /// @return The x coordinate of the current piece
     public int getPieceX() {
@@ -147,6 +182,27 @@ public class Game {
     /// @return The score for the current user
     public int getScore() {
         return score;
+    }
+
+    /// Get the total number of lines cleared so far
+    ///
+    /// @return the count of lines cleared
+    public int getLinesCleared() {
+        return linesCleared;
+    }
+
+    /// Get the level this game began at
+    ///
+    /// @return the starting level
+    public int getStartingLevel() {
+        return startingLevel;
+    }
+
+    /// Get the current level, which rises by one for every [#LINES_PER_LEVEL] lines cleared
+    ///
+    /// @return the current level
+    public int getCurrentLevel() {
+        return startingLevel + linesCleared / LINES_PER_LEVEL;
     }
 
     /// Check if the game is over

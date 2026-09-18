@@ -41,17 +41,17 @@ public class Board {
 
     /// This method validates if the given piece can be placed at
     ///
-    /// @param piece        The piece to test
-    /// @param wantedRow    The row to place into
-    /// @param wantedColumn The column to place into
+    /// @param piece  The piece to test
+    /// @param x      The x (column) position to place into
+    /// @param y      The y (row) position to place into
     /// @return True if piece can be placed, false otherwise
-    public boolean isValidPosition(TetronimoShape piece, int wantedRow, int wantedColumn) {
+    public boolean isValidPosition(TetronimoShape piece, int x, int y) {
         int[][] blocks = piece.getBlocks();
         for (int row = 0; row < blocks.length; row++) {
             for (int column = 0; column < blocks[row].length; column++) {
                 if (blocks[row][column] != 0) {
-                    int targetX = wantedRow + column;
-                    int targetY = wantedColumn + row;
+                    int targetX = x + column;
+                    int targetY = y + row;
 
                     if (targetX < 0 || targetX >= width || targetY >= height) {
                         return false;
@@ -65,17 +65,17 @@ public class Board {
         return true;
     }
 
-    /// Lock the given piece at the specified row and column
+    /// Lock the given piece at the specified position
     ///
-    /// @param piece
-    /// @param wantedRow
-    /// @param wantedColumn
-    public void lockPiece(TetronimoShape piece, int wantedRow, int wantedColumn) {
+    /// @param piece The piece to lock into the grid
+    /// @param x     The x (column) position to lock into
+    /// @param y     The y (row) position to lock into
+    public void lockPiece(TetronimoShape piece, int x, int y) {
         int[][] blocks = piece.getBlocks();
         for (int row = 0; row < blocks.length; row++) {
             for (int column = 0; column < blocks[row].length; column++) {
-                if (blocks[row][column] != 0 && (wantedColumn + row) >= 0) {
-                    grid[wantedColumn + row][wantedRow + column] = piece.getId();
+                if (blocks[row][column] != 0 && (y + row) >= 0) {
+                    grid[y + row][x + column] = piece.getId();
                 }
             }
         }

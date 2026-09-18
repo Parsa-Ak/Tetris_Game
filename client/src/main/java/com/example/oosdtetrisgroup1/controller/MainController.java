@@ -1,6 +1,7 @@
 package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
+import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -12,16 +13,14 @@ import javafx.scene.control.Button;
  */
 public class MainController {
     @FXML
-    private final int BUTTON_WIDTH = 150;
-
-    @FXML
     private void onExitApp(ActionEvent actionEvent) {
         Platform.exit();
     }
 
     @FXML
     private void onPlay(ActionEvent actionEvent) {
-        SceneManager.show("tetris.fxml", Constants.APP_TITLE);
+        boolean twoPlayer = AppContext.getConfig().extendedMode();
+        SceneManager.show(twoPlayer ? "twoplayer.fxml" : "tetris.fxml", Constants.APP_TITLE);
     }
 
     @FXML
