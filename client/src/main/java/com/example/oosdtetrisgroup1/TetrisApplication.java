@@ -1,5 +1,8 @@
 package com.example.oosdtetrisgroup1;
 
+import com.example.oosdtetrisgroup1.services.ConfigReadService;
+import com.example.oosdtetrisgroup1.services.HighScoreReadService;
+import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
@@ -16,6 +19,9 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
+
+import java.io.File;
+import java.nio.file.Path;
 
 import static com.example.oosdtetrisgroup1.Constants.*;
 
@@ -36,12 +42,19 @@ public class TetrisApplication extends Application {
     @Override
     // Allow the ability to hide the splash screen if required
     public void start(Stage stage) {
+        setApplicationContext();
         SceneManager.init(stage);
         if (getParameters().getUnnamed().contains("--no-splash")) {
             showMainStage(stage);
         } else {
             showSplashScreen(stage);
         }
+    }
+
+    private void setApplicationContext() {
+        AppContext.ApplicationPath = new File(".").getAbsolutePath();
+        AppContext.setConfig(new ConfigReadService().Read(Path.of(AppContext.ApplicationPath, Constants.CONFIG_FILE).toString()));
+        AppContext.setHighScores(new HighScoreReadService().Read(Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString()));
     }
 
     /// Create a nice fancy splash screen with scrolling animation

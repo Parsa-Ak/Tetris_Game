@@ -8,8 +8,10 @@ import com.example.oosdtetrisgroup1.enums.AiMode;
 import com.example.oosdtetrisgroup1.enums.PlayerMode;
 import com.example.oosdtetrisgroup1.enums.SoundEvent;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
+import com.example.oosdtetrisgroup1.model.HighScoreRecord;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
 import com.example.oosdtetrisgroup1.net.AiClient;
+import com.example.oosdtetrisgroup1.services.HighScoreSaveService;
 import com.example.oosdtetrisgroup1.ui.GameCanvas;
 import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.AudioEngine;
@@ -23,6 +25,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 /**
  * Controller for the tetris view (The Game)
@@ -143,8 +146,19 @@ public class TetrisController {
                     } else if (result.locked()) {
                         AudioEngine.playSound(SoundEvent.forLinesCleared(result.linesCleared()));
                     }
+
                     if (result.gameOver()) {
                         AudioEngine.playSound(SoundEvent.GAME_OVER);
+                        if(game.getScore() > AppContext.getHighScores().getHighestScore()) {
+                            if(AppContext.getConfig().haveAiPlayer()) {
+                                AppContext.getHighScores().addRecord(new HighScoreRecord("AI", game.getScore()));
+                            }
+                            else {
+                                // TODO: Prompt user for their name
+                                AppContext.getHighScores().addRecord(new HighScoreRecord("Player", game.getScore()));
+                            }
+                            new HighScoreSaveService().write(AppContext.getHighScores(), Path.of(AppContext.ApplicationPath, Constants.HIGHSCORES_FILE).toString());
+                        }
                     }
                     render();
                     lastTick = now;

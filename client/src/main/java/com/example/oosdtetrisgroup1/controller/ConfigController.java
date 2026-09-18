@@ -3,6 +3,7 @@ package com.example.oosdtetrisgroup1.controller;
 import com.example.oosdtetrisgroup1.Constants;
 import com.example.oosdtetrisgroup1.enums.PlayerMode;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
+import com.example.oosdtetrisgroup1.services.ConfigSaveService;
 import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.event.ActionEvent;
@@ -74,7 +75,12 @@ public class ConfigController {
 
     @FXML
     public void onBack() {
+        saveConfiguration();
         SceneManager.show("main.fxml", Constants.APP_TITLE);
+    }
+
+    private void saveConfiguration() {
+        new ConfigSaveService().write(Config, Constants.CONFIG_FILE);
     }
 
     /**

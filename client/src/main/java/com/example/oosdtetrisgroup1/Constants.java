@@ -28,4 +28,9 @@ public class Constants {
             "Diego Rojas - Documentation Lead", "Kiran Kandoth - Systems Analyst", "Parsa Akbarikhalilabad - Team Lead", "Wayne Mather - Lead Programmer"
     };
 
+    /// Filename for the configuration settings
+    public static final String CONFIG_FILE = "config.json";
+
+    /// Filename for the highscores file
+    public static final String HIGHSCORES_FILE = "highscores.json";
 }

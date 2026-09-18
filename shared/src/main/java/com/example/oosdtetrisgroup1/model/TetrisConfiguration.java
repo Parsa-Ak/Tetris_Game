@@ -12,7 +12,6 @@ import com.example.oosdtetrisgroup1.net.AiNetDefaults;
  * @param gameLevel What is the level of difficulty for the game?
  * @param enableMusic Enable the music to be playing?
  * @param enableSoundEffects Enable for sound effects to happen?
- * @param aiPlay Enable AI mode of the game (Demo mode)
  * @param extendedMode Enable extended mode
  * @param aiServerHost The host of the AiServer to use when aiMode is REMOTE
  * @param aiServerPort The port of the AiServer to use when aiMode is REMOTE
