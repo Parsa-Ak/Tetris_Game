@@ -11,7 +11,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class BaseJsonService {
-    private static final Logger LOGGER = Logger.getLogger(BaseJsonService.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(BaseJsonService.class.getName());
     protected static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     protected static String readJson(String fileName) {

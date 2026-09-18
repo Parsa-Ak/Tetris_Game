@@ -2,8 +2,8 @@ package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
 import com.example.oosdtetrisgroup1.ai.AiPlayer;
+import com.example.oosdtetrisgroup1.commands.*;
 import com.example.oosdtetrisgroup1.engine.Game;
-import com.example.oosdtetrisgroup1.enums.SoundEvent;
 import com.example.oosdtetrisgroup1.model.HighScoreRecord;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
 import com.example.oosdtetrisgroup1.services.HighScoreSaveService;
@@ -21,15 +21,18 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 import java.nio.file.Path;
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * Controller for the tetris view (The Game)
  */
 public class TetrisController {
 
-    private TetrisConfiguration configuration;
+    private final TetrisConfiguration configuration;
     private final Game game;
     private final PlayerRuntime runtime;
+    private Map<KeyCode, Command> commands;
 
     @FXML
     public Button cancelButton;
@@ -73,6 +76,7 @@ public class TetrisController {
         Platform.runLater(canvas::requestFocus);
         paintMusicLabel(configuration.enableMusic());
         paintSoundLabel(configuration.enableSoundEffects());
+        commands = buildCommands();
         render();
 
         timer = new AnimationTimer() {
@@ -93,6 +97,20 @@ public class TetrisController {
         AudioEngine.startMusic();
     }
 
+    /// Maps each bound key to the [Command] it triggers, so [#handleKeyPressed] doesn't
+    /// need to know how any individual action works.
+    private Map<KeyCode, Command> buildCommands() {
+        Map<KeyCode, Command> map = new EnumMap<>(KeyCode.class);
+        map.put(KeyCode.LEFT, new MoveLeftCommand(game));
+        map.put(KeyCode.RIGHT, new MoveRightCommand(game));
+        map.put(KeyCode.DOWN, new SoftDropCommand(runtime));
+        map.put(KeyCode.UP, new RotateCommand(game));
+        map.put(KeyCode.P, new TogglePauseCommand(game, pauseLabel, pauseHintLabel));
+        map.put(KeyCode.S, new ToggleSoundCommand(game, lblSound));
+        map.put(KeyCode.M, new ToggleMusicCommand(game, lblMusic));
+        return map;
+    }
+
     private void recordHighScore(int score) {
         var name = AppContext.getConfig().haveAiPlayer() ? "AI" : SceneManager.showNameEntry(cancelButton);
         AppContext.getHighScores().addRecord(new HighScoreRecord(name, score));
@@ -103,46 +121,10 @@ public class TetrisController {
 
     @FXML
     private void handleKeyPressed(KeyEvent event) {
-        switch (event.getCode()) {
-            case LEFT -> { if (game.moveLeft()) AudioEngine.playSound(SoundEvent.MOVE); }
-            case RIGHT -> { if (game.moveRight()) AudioEngine.playSound(SoundEvent.MOVE); }
-            case DOWN -> runtime.setSoftDropping(true);
-            case UP -> { if (game.rotate()) AudioEngine.playSound(SoundEvent.ROTATE); }
-            case P -> {
-                if(game.isPaused()) {
-                    pauseLabel.setText("");
-                    pauseHintLabel.setText("");
-                    game.resume();
-                } else {
-                    pauseLabel.setText("PAUSED");
-                    pauseHintLabel.setText("Press P to continue");
-                    game.pause();
-                }
-            }
+        Command command = commands.get(event.getCode());
+        if (command == null) return;
 
-            case S -> {
-                if(!game.isGameOver()) {
-                    paintSoundLabel(!configuration.enableSoundEffects());
-                    AppContext.setConfig(configuration.withSoundEffects(!configuration.enableSoundEffects()));
-                    configuration = AppContext.getConfig();
-                }
-            }
-            case M -> {
-                if(!game.isGameOver()) {
-                    paintMusicLabel(!configuration.enableMusic());
-                    AppContext.setConfig(configuration.withMusic(!configuration.enableMusic()));
-                    configuration = AppContext.getConfig();
-                    if (configuration.enableMusic()) {
-                        AudioEngine.startMusic();
-                    } else {
-                        AudioEngine.stopMusic();
-                    }
-                }
-            }
-            default -> {
-                return;
-            }
-        }
+        command.execute();
         event.consume();
         render();
     }

@@ -22,13 +22,13 @@ class BoardTest {
 
     @Test
     void validateGetWidthReturnsCorrectWidth() {
-        Board board = new Board(5,10);
+        Board board = new Board(10,5);
         assertEquals(10, board.getWidth());
     }
 
     @Test
     void validateGetHeightReturnsCorrectWidth() {
-        Board board = new Board(5,10);
+        Board board = new Board(10,5);
         assertEquals(5, board.getHeight());
     }
 

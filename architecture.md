@@ -14,8 +14,40 @@ The codebase is split into 3 Maven modules:
 * `server` - hosts the AI behind a plain TCP socket so the client can optionally delegate move calculations to a
   separate process instead of running the AI in-process. Depends on `shared`, no JavaFX.
 
-The client picks between running the AI in-process (`AiMode.LOCAL`) or delegating to a running server
-(`AiMode.REMOTE`, via `AiClient` talking to the server's `AiServer`) based on `TetrisConfiguration`.
+Each player slot (`PlayerMode.HUMAN`, `.AI`, or `.EXTERNAL`) is configured independently in `TetrisConfiguration`.
+`.AI` runs `AiPlayer` in-process; `.EXTERNAL` delegates to a running `AiServer` over a TCP socket via `AiClient`
+(host/port also in `TetrisConfiguration`). This is decided per-player inside `PlayerRuntime`, so single- and
+two-player games can mix human, local-AI and remote-AI slots freely.
+
+### Design Patterns
+
+* **Factory** - `TetronimoFactory.generate(TetronimoType)` is the single place that turns a `TetronimoType` into
+  the concrete `Tetronimo` subclass (`IShape`, `OShape`, ...). `PieceQueue` uses it to spawn new pieces so no other
+  code needs to know the type-to-class mapping.
+* **Singleton** - `AppContext` holds the one shared `TetrisConfiguration`, `HighScores` and application path for the
+  running client. It exposes them through static methods backed by a private, eagerly-created instance
+  (`getInstance()`), so every controller reads/writes the same state without passing it around.
+* **State** - `Game` delegates every piece action (`tick`/`moveLeft`/`moveRight`/`rotate`) and the `pause`/`resume`
+  toggle to a `GameState` (package-private, in `engine`) instead of guarding each method with `isPaused`/`gameOver`
+  booleans. `PlayingState` holds the real movement/locking logic; `PausedState`, `GameOverState` and
+  `PausedGameOverState` are all-no-op variants. There are four states, not three, because `paused` and `gameOver`
+  are independent in this game - calling `pause()` still has to make `isPaused()` true even after the game has
+  ended, so game-over-while-paused needs its own state rather than being swallowed by `GameOverState`. `Game`'s
+  public API (`pause()`, `resume()`, `isPaused()`, `isGameOver()`, `tick()`, `moveLeft()`, `moveRight()`, `rotate()`)
+  is unchanged, so both `TetrisController` and `TwoPlayerTetrisController` get this for free.
+* **Command** - `TetrisController` maps each bound `KeyCode` to a `Command` (`MoveLeftCommand`, `MoveRightCommand`,
+  `RotateCommand`, `SoftDropCommand`, `TogglePauseCommand`, `ToggleSoundCommand`, `ToggleMusicCommand`, all in
+  `controller`) instead of branching on the key in a `switch`. `handleKeyPressed` just looks up the command for the
+  pressed key and calls `execute()`; each command already holds the `Game`/`PlayerRuntime`/`Label` it needs to act
+  on. Key release (soft-drop off) stays a direct call - it's a single line with no branching, so wrapping it in a
+  command would add a class without removing any complexity.
+
+### Persistence
+
+`TetrisConfiguration` and `HighScores` are loaded from `config.json`/`highscores.json` (filenames in `Constants`)
+on startup by `TetrisApplication`, via `ConfigReadService`/`HighScoreReadService`, and written back by
+`ConfigSaveService`/`HighScoreSaveService` when they change. All four extend `BaseJsonService`, which does the
+actual file I/O and Gson (de)serialisation so each service only supplies the type it's reading or writing.
 
 ### Scene Manager
 I have decided to talk about the scene manager as a separate conversion piece.
@@ -50,34 +82,54 @@ Okay, so if you have played the game you understand the basics. Now lets talk ab
 
 ## Packages
 
-### Controller
+### Controller (client)
 The package contains all the controllers for the user interface. Because we have adopted an MVC architecture, 
 these classes hold the controller part of the UI. The view is located in the FXML in the resources directory.
 
-### Engine
-The game engine is split into 2 distinct files:
+* `TetrisController` drives the single-player screen, `TwoPlayerTetrisController` the two-player screen. Both
+  delegate the actual tick/AI-steering/sound logic to `PlayerRuntime` (one runtime per player) instead of
+  duplicating it. `TetrisController` binds its keys via the `Command` family (Command pattern - see above).
+* `MainController`, `ConfigController`, `HighScoresController`, `NameEntryController` and `QuitGameController`
+  back the menu, settings, high-score, name-entry and quit-confirmation screens respectively.
 
-* Game
-* Engine
+### Engine (shared)
+The game engine is split across:
 
-The engine is responsible for the playing grid. It holds information about what blocks have been placed into the board
+* `Board` - the playing grid. It holds information about what blocks have been placed into the board.
+* `Game` - the game play and the falling tetronimo. It is the main way the UI interacts with the game. Its
+  playing/paused/game-over behaviour is implemented via the `GameState` family (State pattern - see above).
+* `PieceQueue` - the source of upcoming pieces (built via the `TetronimoFactory`). One queue can hand out a
+  `Lane` per game, so two games (two-player mode) see the identical piece sequence without being coupled to
+  each other's pace.
 
-The Game is responsible for the game play and the falling tetronimo. It is the main way the UI interacts with the game.
+### Net (shared) / Server
+`AiClient` (client-side) and `AiServer` (its own module) talk over a plain TCP socket, one newline-delimited JSON
+`MoveRequest`/`MoveResponse` per AI query - this is what backs `PlayerMode.EXTERNAL`. `PieceSnapshot` and
+`AiNetDefaults` (default host/port) are shared between both ends.
+
+### Services (shared)
+`BaseJsonService` does the actual file read/write and Gson (de)serialisation; `ConfigReadService`,
+`ConfigSaveService`, `HighScoreReadService` and `HighScoreSaveService` extend it to load/save
+`TetrisConfiguration` and `HighScores` respectively.
 
 ### Enums
-We have a single enum TetronimoType. This is used to determine the type of the tetronimo. 
-It is also used as an identifier to place a block into the engine grid. This allows us to then use the number
-at that position to determine the colour of the block. The UI can then draw a block of that colour 
+`TetronimoType` determines the type of the tetronimo. It is also used as an identifier to place a block into the
+engine grid, so the number at that position determines the colour of the block for the UI to draw. `PlayerMode`
+(`HUMAN`/`AI`/`EXTERNAL`) selects how each player slot is controlled. `PieceColor` and `SoundEvent` are
+toolkit-independent identifiers mapped to a JavaFX `Color`/sound clip by `PieceColors`/`AudioEngine` in `client`.
 
 ### Model
-Models are used as classes to serve as state within the game. The biggest of these being the Tetronimo class
-This is what handles rotation and the blocks that make up the shape
+Models serve as state within the game. The biggest of these is the `Tetronimo` class, which handles rotation and
+the blocks that make up the shape. `TetrisConfiguration` and `HighScores` are the two pieces of state persisted
+to disk (see Persistence, above).
 
 ## UI
 This package holds the class GameCanvas. This class was created so that we could extend the normal JavaFX canvas
 with all our block drawing routines and make the UI view/controller cleaner with just user actions.
 
 ## Util 
+`AppContext` (Singleton, see above), `SceneManager` (swaps the FXML scene shown in the app's one `Stage`),
+`AudioEngine`, `PieceColors` and `TetronimoFactory` (shared, Factory - see above).
 
 ### Resources
 This is where our views (fxml) for the UI live
