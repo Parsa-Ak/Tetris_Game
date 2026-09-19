@@ -44,21 +44,21 @@
              <font>
                 <Font name="System Bold" size="12.0" />
              </font></Label>
-           <Slider fx:id="fieldWidth" majorTickUnit="1.0" max="15.0" min="5.0" minorTickCount="0" onMouseClicked="#onFieldWidthChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+           <Slider fx:id="fieldWidth" majorTickUnit="1.0" max="15.0" min="5.0" minorTickCount="0" onMouseReleased="#onFieldWidthChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="1" />
            <Label fx:id="fieldWidthValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="1" />
 
            <Label text="Field Height (No of cells)" GridPane.columnIndex="1" GridPane.rowIndex="2">
              <font>
                 <Font name="System Bold" size="12.0" />
              </font></Label>
-           <Slider fx:id="fieldHeight" majorTickUnit="1.0" max="30.0" min="15.0" minorTickCount="0" onMouseClicked="#onFieldHeightChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+           <Slider fx:id="fieldHeight" majorTickUnit="1.0" max="30.0" min="15.0" minorTickCount="0" onMouseReleased="#onFieldHeightChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="2" />
            <Label fx:id="fieldHeightValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="2" />
 
            <Label text="Game Level:" GridPane.columnIndex="1" GridPane.rowIndex="3">
              <font>
                 <Font name="System Bold" size="12.0" />
              </font></Label>
-           <Slider fx:id="gameLevel" majorTickUnit="1.0" max="10.0" min="1.0" minorTickCount="0" onMouseClicked="#onGameLevelChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+           <Slider fx:id="gameLevel" majorTickUnit="1.0" max="10.0" min="1.0" minorTickCount="0" onMouseReleased="#onGameLevelChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="3" />
            <Label fx:id="gameLevelValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="3" />
 
            <Label text="Music (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="4">

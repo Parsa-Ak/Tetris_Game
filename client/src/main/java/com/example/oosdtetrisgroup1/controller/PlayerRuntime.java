@@ -20,7 +20,11 @@ import java.io.IOException;
 /// tick/AI/audio logic isn't duplicated between them.
 public final class PlayerRuntime {
 
-    private static final long NORMAL_TICK_NANOS = 500_000_000L;
+    /// Standard tick-speed curve: level 1 falls every 680ms, level 10 (and above)
+    /// every 180ms, linearly interpolated in between.
+    private static final long LEVEL_ONE_TICK_NANOS = 680_000_000L;
+    private static final long LEVEL_TEN_TICK_NANOS = 180_000_000L;
+    private static final int MAX_CURVE_LEVEL = 10;
     private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
 
     final Game game;
@@ -53,7 +57,13 @@ public final class PlayerRuntime {
     }
 
     private long tickInterval() {
-        return softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
+        return softDropping ? SOFT_DROP_TICK_NANOS : normalTickNanos(game.getCurrentLevel());
+    }
+
+    private static long normalTickNanos(int level) {
+        int clampedLevel = Math.min(Math.max(level, 1), MAX_CURVE_LEVEL);
+        long span = LEVEL_ONE_TICK_NANOS - LEVEL_TEN_TICK_NANOS;
+        return LEVEL_ONE_TICK_NANOS - span * (clampedLevel - 1) / (MAX_CURVE_LEVEL - 1);
     }
 
     /// Advance this player by one tick if its interval has elapsed: steer the piece

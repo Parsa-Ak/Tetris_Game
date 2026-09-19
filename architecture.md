@@ -34,13 +34,15 @@ two-player games can mix human, local-AI and remote-AI slots freely.
   are independent in this game - calling `pause()` still has to make `isPaused()` true even after the game has
   ended, so game-over-while-paused needs its own state rather than being swallowed by `GameOverState`. `Game`'s
   public API (`pause()`, `resume()`, `isPaused()`, `isGameOver()`, `tick()`, `moveLeft()`, `moveRight()`, `rotate()`)
-  is unchanged, so both `TetrisController` and `TwoPlayerTetrisController` get this for free.
-* **Command** - `TetrisController` maps each bound `KeyCode` to a `Command` (`MoveLeftCommand`, `MoveRightCommand`,
-  `RotateCommand`, `SoftDropCommand`, `TogglePauseCommand`, `ToggleSoundCommand`, `ToggleMusicCommand`, all in
-  `controller`) instead of branching on the key in a `switch`. `handleKeyPressed` just looks up the command for the
-  pressed key and calls `execute()`; each command already holds the `Game`/`PlayerRuntime`/`Label` it needs to act
-  on. Key release (soft-drop off) stays a direct call - it's a single line with no branching, so wrapping it in a
-  command would add a class without removing any complexity.
+  is unchanged, so `TetrisController` gets this for free in both single- and two-player mode.
+* **Command** - `TetrisController` maps each human player's movement keys to a `Command` (`MoveLeftCommand`,
+  `MoveRightCommand`, `RotateCommand`, `SoftDropCommand`, all in `commands`) instead of branching on the key in a
+  `switch`. `handleKeyPressed` looks up the command for the pressed key and calls `execute()`; each command already
+  holds the `Game`/`PlayerRuntime` it needs to act on. A slot's keys are only bound when it's human-controlled, so
+  stray input aimed at an AI slot is a no-op. Pause/sound/music are global (they can affect one or both games
+  depending on mode) and stay direct method calls; key release (soft-drop off) does too, for the same reason it
+  always has - it's a single line with no branching, so wrapping it in a command would add a class without
+  removing any complexity.
 
 ### Persistence
 
@@ -86,9 +88,10 @@ Okay, so if you have played the game you understand the basics. Now lets talk ab
 The package contains all the controllers for the user interface. Because we have adopted an MVC architecture, 
 these classes hold the controller part of the UI. The view is located in the FXML in the resources directory.
 
-* `TetrisController` drives the single-player screen, `TwoPlayerTetrisController` the two-player screen. Both
-  delegate the actual tick/AI-steering/sound logic to `PlayerRuntime` (one runtime per player) instead of
-  duplicating it. `TetrisController` binds its keys via the `Command` family (Command pattern - see above).
+* `TetrisController` drives the tetris screen in both single- and two-player mode (`TetrisConfiguration.extendedMode()`
+  decides which, once, in `initialize()`), delegating the actual tick/AI-steering/sound logic to `PlayerRuntime`
+  (one runtime per player) instead of duplicating it. It binds movement keys via the `Command` family (Command
+  pattern - see above).
 * `MainController`, `ConfigController`, `HighScoresController`, `NameEntryController` and `QuitGameController`
   back the menu, settings, high-score, name-entry and quit-confirmation screens respectively.
 

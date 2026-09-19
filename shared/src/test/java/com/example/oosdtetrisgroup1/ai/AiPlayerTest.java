@@ -127,6 +127,34 @@ class AiPlayerTest {
         assertEquals(4, aggressiveMove.targetx());
     }
 
+    @Test
+    void aggressiveBacksOffToDefaultOnceItsStackExceedsHalfTheBoard() {
+        // Same trade-off as above (safe x=1 vs risky/hole-burying x=4), but stacked one
+        // row higher so the tallest column (6, at column 3) exceeds half of this 10-row
+        // board. AGGRESSIVE should back off and match DEFAULT's safe choice instead of
+        // picking the ledge.
+        int E = Board.EMPTY_CELL;
+        int[][] data = {
+                {E, E, E, E, E, E},
+                {E, E, E, E, E, E},
+                {E, E, E, E, E, E},
+                {E, E, E, E, E, E},
+                {1, E, E, 1, E, E},
+                {1, 1, 1, 1, E, E},
+                {1, 1, E, E, E, E},
+                {1, 1, E, 1, E, E},
+                {E, 1, 1, 1, 1, E},
+                {E, 1, 1, 1, 1, E},
+        };
+        Game game = gameWithPiece(TetronimoType.O, 6, 10);
+        BoardTestSupport.loadState(game.getBoard(), data);
+
+        Move defaultMove = new AiPlayer(game, AiPlayer.Weights.DEFAULT).getBestMove();
+        Move aggressiveMove = new AiPlayer(game, AiPlayer.Weights.AGGRESSIVE).getBestMove();
+
+        assertEquals(defaultMove.targetx(), aggressiveMove.targetx());
+    }
+
     // Mirrors AiPlayer's private holes() heuristic, using only Board's public API.
     private static int countHoles(Board board) {
         int total = 0;
