@@ -1,7 +1,6 @@
 package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
-import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -18,8 +17,7 @@ public class MainController {
 
     @FXML
     private void onPlay(ActionEvent actionEvent) {
-        boolean twoPlayer = AppContext.getConfig().extendedMode();
-        SceneManager.show(twoPlayer ? "twoplayer.fxml" : "tetris.fxml", Constants.APP_TITLE);
+        SceneManager.show("tetris.fxml", Constants.APP_TITLE);
     }
 
     @FXML

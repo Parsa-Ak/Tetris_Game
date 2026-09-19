@@ -15,13 +15,12 @@ import java.io.IOException;
 
 /// Runs one player's game loop: ticking at the cadence appropriate for its
 /// [PlayerMode], steering the piece via AI (local or remote) when it isn't human
-/// controlled, and playing the matching sound effects. Shared by [TetrisController]
-/// (one runtime) and [TwoPlayerTetrisController] (one runtime per player), so the
-/// tick/AI/audio logic isn't duplicated between the single- and two-player screens.
+/// controlled, and playing the matching sound effects. [TetrisController] creates one
+/// runtime per player (one in single-player mode, two in two-player mode), so the
+/// tick/AI/audio logic isn't duplicated between them.
 public final class PlayerRuntime {
 
     private static final long NORMAL_TICK_NANOS = 500_000_000L;
-    private static final long AI_TICK_NANOS = 50_000_000L;
     private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
 
     final Game game;
@@ -54,7 +53,6 @@ public final class PlayerRuntime {
     }
 
     private long tickInterval() {
-        if (mode != PlayerMode.HUMAN) return AI_TICK_NANOS;
         return softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
     }
 
