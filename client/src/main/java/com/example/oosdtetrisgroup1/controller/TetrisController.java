@@ -6,6 +6,7 @@ import com.example.oosdtetrisgroup1.commands.*;
 import com.example.oosdtetrisgroup1.engine.Game;
 import com.example.oosdtetrisgroup1.engine.PieceQueue;
 import com.example.oosdtetrisgroup1.enums.PlayerMode;
+import com.example.oosdtetrisgroup1.enums.SoundEvent;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.HighScoreRecord;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
@@ -210,22 +211,23 @@ public class TetrisController {
     private String controlsHint() {
         if (!twoPlayer) {
             return configuration.playerOneMode() == PlayerMode.HUMAN
-                    ? "Arrow Keys | P pause, M music, S sound"
+                    ? "Arrow Keys, Space hard drop | P pause, M music, S sound"
                     : "P pause, M music, S sound";
         }
         if (configuration.playerOneMode() == PlayerMode.AI && configuration.playerTwoMode() == PlayerMode.AI) {
             return "P pause, M music, S sound";
         }
         if (configuration.haveAiPlayer()) {
-            return "Player 1: Arrow Keys | P pause, M music, S sound";
+            return "Player 1: Arrow Keys, Space hard drop | P pause, M music, S sound";
         }
-        return "Player 1: Arrow Keys | Player 2: I/J/K/L | P pause, M music, S sound";
+        return "Player 1: Arrow Keys, Space hard drop | Player 2: I/J/K/L | P pause, M music, S sound";
     }
 
     /// Maps each bound key to the [Command] it triggers, so [#handleKeyPressed] doesn't
     /// need to know how any individual action works. A slot only gets its movement keys
     /// bound when it's human-controlled - an AI-driven slot is steered by [PlayerRuntime]
-    /// instead, and shouldn't also react to stray keyboard input aimed at it.
+    /// instead (and hard-drops itself once it's decided a move - see [PlayerRuntime#tick]),
+    /// and shouldn't also react to stray keyboard input aimed at it.
     private Map<KeyCode, Command> buildCommands() {
         Map<KeyCode, Command> map = new EnumMap<>(KeyCode.class);
         if (playerOne.mode == PlayerMode.HUMAN) {
@@ -233,6 +235,7 @@ public class TetrisController {
             map.put(KeyCode.RIGHT, new MoveRightCommand(playerOne.game));
             map.put(KeyCode.UP, new RotateCommand(playerOne.game));
             map.put(KeyCode.DOWN, new SoftDropCommand(playerOne.runtime));
+            map.put(KeyCode.SPACE, () -> hardDrop(playerOne));
         }
         if (twoPlayer && playerTwo.mode == PlayerMode.HUMAN) {
             map.put(KeyCode.J, new MoveLeftCommand(playerTwo.game));
@@ -252,6 +255,20 @@ public class TetrisController {
         }
 
         renderSlot(slot);
+    }
+
+    /// Send a human player's piece straight to its landing row - bound to Space.
+    private void hardDrop(PlayerSlot slot) {
+        var result = slot.game.hardDrop();
+        if (result.locked()) {
+            AudioEngine.playSound(SoundEvent.forLinesCleared(result.linesCleared()));
+        }
+        if (result.gameOver()) {
+            AudioEngine.playSound(SoundEvent.GAME_OVER);
+            if (slot.game.getScore() > AppContext.getHighScores().getHighestScore()) {
+                recordHighScore(slot);
+            }
+        }
     }
 
     private void recordHighScore(PlayerSlot slot) {

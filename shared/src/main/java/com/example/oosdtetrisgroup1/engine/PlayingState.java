@@ -56,6 +56,22 @@ final class PlayingState implements GameState {
             return TickResult.MOVED;
         }
 
+        return lockCurrentPiece(game, board);
+    }
+
+    @Override
+    public TickResult hardDrop(Game game) {
+        Board board = game.getBoard();
+        while (board.isValidPosition(game.getCurrentPiece(), game.getPieceX(), game.getPieceY() + 1)) {
+            game.setPieceY(game.getPieceY() + 1);
+        }
+        return lockCurrentPiece(game, board);
+    }
+
+    /// Lock the current piece where it stands, clear any completed lines, and spawn
+    /// the next piece. Shared by [#tick(Game)] (once gravity can't move it further)
+    /// and [#hardDrop(Game)] (once it's been slammed to its landing row).
+    private TickResult lockCurrentPiece(Game game, Board board) {
         board.lockPiece(game.getCurrentPiece(), game.getPieceX(), game.getPieceY());
         int cleared = board.clearFullLines();
         game.addScore(cleared * 100);

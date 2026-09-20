@@ -80,6 +80,15 @@ public class Game {
         return state.tick(this);
     }
 
+    /// Drop the current piece straight down to its landing row and lock it in
+    /// immediately, instead of waiting for one [#tick()] per row of descent.
+    ///
+    /// @return what happened: a lock (which may also end the game), or a no-op if
+    ///         paused/already game over
+    public TickResult hardDrop() {
+        return state.hardDrop(this);
+    }
+
     /// Move the current piece to the left
     ///
     /// @return true if the piece actually moved

@@ -13,6 +13,10 @@ interface GameState {
 
     TickResult tick(Game game);
 
+    /// Drop the current piece straight to its landing row and lock it immediately,
+    /// instead of waiting for one [#tick(Game)] per row.
+    TickResult hardDrop(Game game);
+
     /// @return the state to transition to when pause() is requested
     GameState pause();
 
