@@ -19,6 +19,8 @@ public class ConfigController {
     public Slider fieldWidth;
     public Slider fieldHeight;
     public Slider gameLevel;
+    public Slider levelOneSpeed;
+    public Slider levelTenSpeed;
     public CheckBox music;
     public CheckBox soundEffect;
     public CheckBox aiPlay;
@@ -30,6 +32,8 @@ public class ConfigController {
     public Label soundEffectValue;
     public Label aiPlayValue;
     public Label extendedModeValue;
+    public Label levelOneSpeedValue;
+    public Label levelTenSpeedValue;
 
     public RadioButton p1Human;
     public RadioButton p1Ai;
@@ -63,6 +67,8 @@ public class ConfigController {
         fieldWidth.setValue(config.fieldWidth());
         fieldHeight.setValue(config.fieldHeight());
         gameLevel.setValue(config.gameLevel());
+        levelOneSpeed.setValue(config.levelOneSpeed() / 1_000_000);
+        levelTenSpeed.setValue(config.levelTenSpeed() / 1_000_000);
         music.selectedProperty().setValue(config.enableMusic());
         soundEffect.selectedProperty().setValue(config.enableSoundEffects());
         extendedMode.selectedProperty().setValue(config.extendedMode());
@@ -97,7 +103,9 @@ public class ConfigController {
                 .withSoundEffects(soundEffect.isSelected())
                 .withExtendedMode(extendedMode.isSelected())
                 .withPlayerOneMode(playerOneMode)
-                .withPlayerTwoMode(playerTwoMode));
+                .withPlayerTwoMode(playerTwoMode)
+                .withLevelOneSpeed((long) levelOneSpeed.getValue() * 1_000_000)
+                .withLevelTenSpeed((long) levelTenSpeed.getValue() * 1_000_000));
         this.config = AppContext.getConfig();
         this.updateLabelValues();
     }
@@ -112,6 +120,8 @@ public class ConfigController {
         musicValue.textProperty().setValue(config.enableMusic() ? "On" : "Off");
         soundEffectValue.textProperty().setValue(config.enableSoundEffects() ? "On" : "Off");
         extendedModeValue.textProperty().setValue(config.extendedMode() ? "On" : "Off");
+        levelOneSpeedValue.textProperty().setValue(config.levelOneSpeed() / 1_000_000 + " ms");
+        levelTenSpeedValue.textProperty().setValue(config.levelTenSpeed() / 1_000_000 + " ms");
     }
 
     public void onFieldWidthChanged(MouseEvent mouseEvent) {
@@ -123,6 +133,14 @@ public class ConfigController {
     }
 
     public void onGameLevelChanged(MouseEvent mouseEvent) {
+        this.setConfig();
+    }
+
+    public void onLevelOneSpeedChanged(MouseEvent mouseEvent) {
+        this.setConfig();
+    }
+
+    public void onLevelTenSpeedChanged(MouseEvent mouseEvent) {
         this.setConfig();
     }
 
@@ -183,4 +201,5 @@ public class ConfigController {
             btnExternal.setSelected(true);
         }
     }
+
 }

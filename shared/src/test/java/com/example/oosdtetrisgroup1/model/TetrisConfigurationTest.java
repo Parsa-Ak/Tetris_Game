@@ -1,5 +1,6 @@
 package com.example.oosdtetrisgroup1.model;
 
+import com.example.oosdtetrisgroup1.TickConstants;
 import com.example.oosdtetrisgroup1.enums.PlayerMode;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +24,7 @@ class TetrisConfigurationTest {
 
     @Test
     void canonicalConstructorStoresAllFields() {
-        TetrisConfiguration config = new TetrisConfiguration(15, 25, 3, false, true, true, PlayerMode.HUMAN, PlayerMode.EXTERNAL, "localhost", 5050);
+        TetrisConfiguration config = new TetrisConfiguration(15, 25, 3, false, true, true, PlayerMode.HUMAN, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS);
 
         assertEquals(15, config.fieldWidth());
         assertEquals(25, config.fieldHeight());
@@ -39,21 +40,21 @@ class TetrisConfigurationTest {
 
     @Test
     void withMusicChangesOnlyEnableMusic() {
-        TetrisConfiguration original = new TetrisConfiguration(15, 25, 3, false, true, true, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050);
+        TetrisConfiguration original = new TetrisConfiguration(15, 25, 3, false, true, true, PlayerMode.HUMAN, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS);
 
         TetrisConfiguration updated = original.withMusic(true);
 
-        assertEquals(new TetrisConfiguration(15, 25, 3, true, true, true, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050), updated);
+        assertEquals(new TetrisConfiguration(15, 25, 3, true, true, true, PlayerMode.HUMAN, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS), updated);
         assertFalse(original.enableMusic()); // original left untouched
     }
 
     @Test
     void withSoundEffectsChangesOnlyEnableSoundEffects() {
-        TetrisConfiguration original = new TetrisConfiguration(15, 25, 3, true, false, true, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050);
+        TetrisConfiguration original = new TetrisConfiguration(15, 25, 3, true, false, true, PlayerMode.HUMAN, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS);
 
         TetrisConfiguration updated = original.withSoundEffects(true);
 
-        assertEquals(new TetrisConfiguration(15, 25, 3, true, true, true, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050), updated);
+        assertEquals(new TetrisConfiguration(15, 25, 3, true, true, true, PlayerMode.HUMAN, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS), updated);
         assertFalse(original.enableSoundEffects()); // original left untouched
     }
 
@@ -67,8 +68,8 @@ class TetrisConfigurationTest {
 
     @Test
     void haveAiPlayerIsTrueOnlyWhenNeitherPlayerIsHuman() {
-        TetrisConfiguration bothAi = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.AI, PlayerMode.AI, "localhost", 5050);
-        TetrisConfiguration oneHuman = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050);
+        TetrisConfiguration bothAi = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.AI, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS);
+        TetrisConfiguration oneHuman = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS);
 
         assertTrue(bothAi.haveAiPlayer());
         assertFalse(oneHuman.haveAiPlayer());
@@ -76,8 +77,8 @@ class TetrisConfigurationTest {
 
     @Test
     void configurationsWithTheSameValuesAreEqual() {
-        TetrisConfiguration a = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050);
-        TetrisConfiguration b = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050);
+        TetrisConfiguration a = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS);
+        TetrisConfiguration b = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.\1, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS);
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());

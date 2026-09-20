@@ -3,6 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
+<?import javafx.scene.chart.NumberAxis?>
 <StackPane alignment="TOP_CENTER" styleClass="menu-root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.oosdtetrisgroup1.controller.ConfigController">
     <Label alignment="TOP_CENTER" prefWidth="630.0" styleClass="splash-title" text="Configuration" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.hgrow="ALWAYS" GridPane.valignment="CENTER" GridPane.vgrow="NEVER">
         <font>
@@ -29,6 +30,8 @@
           <RowConstraints minHeight="10.0" prefHeight="30.0" />
           <RowConstraints minHeight="10.0" prefHeight="30.0" />
           <RowConstraints minHeight="10.0" prefHeight="30.0" />
+           <RowConstraints minHeight="10.0" prefHeight="30.0" />
+           <RowConstraints minHeight="10.0" prefHeight="30.0" />
            <RowConstraints minHeight="10.0" prefHeight="30.0" />
        </rowConstraints>
        <columnConstraints>
@@ -111,6 +114,20 @@
                <RadioButton fx:id="p2Ai" text="AI"  onAction="#togglePlayerTwo" toggleGroup="$playerTwoGroup"/>
                <RadioButton fx:id="p2External" text="External"  onAction="#togglePlayerTwo" toggleGroup="$playerTwoGroup"/>
            </HBox>
+
+           <Label text="Level 1 Speed (ms):" GridPane.columnIndex="1" GridPane.rowIndex="10">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <Slider fx:id="levelOneSpeed" majorTickUnit="100.0" max="680.0" min="200.0" minorTickCount="0" onMouseReleased="#onLevelOneSpeedChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="10" />
+           <Label fx:id="levelOneSpeedValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="10" />
+
+           <Label text="Level 10 Speed (ms):" GridPane.columnIndex="1" GridPane.rowIndex="11">
+             <font>
+                <Font name="System Bold" size="12.0" />
+             </font></Label>
+           <Slider fx:id="levelTenSpeed" majorTickUnit="50.0" max="400.0" min="50.0" minorTickCount="0" onMouseReleased="#onLevelTenSpeedChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="11" />
+           <Label fx:id="levelTenSpeedValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="11" />
 
        </children>
     </GridPane>
