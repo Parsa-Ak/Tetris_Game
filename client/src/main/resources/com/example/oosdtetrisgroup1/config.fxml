@@ -37,8 +37,8 @@
        <columnConstraints>
           <ColumnConstraints />
           <ColumnConstraints halignment="LEFT" hgrow="ALWAYS" minWidth="10.0" prefWidth="100.0" />
-          <ColumnConstraints halignment="CENTER" hgrow="ALWAYS" minWidth="10.0" prefWidth="100.0" />
-          <ColumnConstraints halignment="LEFT" minWidth="5.0" prefWidth="35.0" />
+          <ColumnConstraints halignment="CENTER" hgrow="ALWAYS" minWidth="50.0" prefWidth="100.0" />
+          <ColumnConstraints halignment="LEFT" hgrow="ALWAYS" minWidth="15.0" prefWidth="15.0" />
        </columnConstraints>
        <children>
 
@@ -78,56 +78,56 @@
            <CheckBox fx:id="soundEffect" onAction="#onSoundToggle" GridPane.columnIndex="2" GridPane.rowIndex="5" />
            <Label fx:id="soundEffectValue" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="5" />
 
-           <Label text="AI Play (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="6">
-             <font>
-                <Font name="System Bold" size="12.0" />
-             </font></Label>
-           <CheckBox fx:id="aiPlay" onAction="#onAiToggle" GridPane.columnIndex="2" GridPane.rowIndex="6" />
-           <Label fx:id="aiPlayValue" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="6" />
-
-           <Label text="Extended Mode (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="7">
+           <Label text="Extended Mode (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="6">
              <font>
                 <Font name="System Bold" size="12.0" />
              </font>
            </Label>
-           <CheckBox fx:id="extendedMode" onAction="#onExtendedModeToggle" GridPane.columnIndex="2" GridPane.rowIndex="7" />
-           <Label fx:id="extendedModeValue" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="7" />
+           <CheckBox fx:id="extendedMode" onAction="#onExtendedModeToggle" GridPane.columnIndex="2" GridPane.rowIndex="6" />
+           <Label fx:id="extendedModeValue" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="6" />
 
-           <Label text="Player One Type:" GridPane.columnIndex="1" GridPane.rowIndex="8">
+           <Label text="Player One Type:" GridPane.columnIndex="1" GridPane.rowIndex="7">
                <font>
                    <Font name="System Bold" size="12.0" />
                </font>
            </Label>
-           <HBox alignment="CENTER" spacing="10.0" GridPane.columnIndex="2" GridPane.rowIndex="8" >
+           <HBox alignment="CENTER" spacing="10.0" GridPane.columnIndex="2" GridPane.rowIndex="7" >
                <RadioButton fx:id="p1Human" text="Human"  onAction="#togglePlayerOne" toggleGroup="$playerOneGroup" selected="true"/>
                <RadioButton fx:id="p1Ai" text="AI" onAction="#togglePlayerOne" toggleGroup="$playerOneGroup"/>
                <RadioButton fx:id="p1External" text="External" onAction="#togglePlayerOne" toggleGroup="$playerOneGroup"/>
            </HBox>
 
-           <Label text="Player Two Type:" GridPane.columnIndex="1" GridPane.rowIndex="9">
+           <Label text="Player Two Type:" GridPane.columnIndex="1" GridPane.rowIndex="8">
                <font>
                    <Font name="System Bold" size="12.0" />
                </font>
            </Label>
-           <HBox alignment="CENTER" spacing="10.0" GridPane.columnIndex="2" GridPane.rowIndex="9" >
+           <HBox alignment="CENTER" spacing="10.0" GridPane.columnIndex="2" GridPane.rowIndex="8" >
                <RadioButton fx:id="p2Human" text="Human" onAction="#togglePlayerTwo" toggleGroup="$playerTwoGroup" selected="true"/>
                <RadioButton fx:id="p2Ai" text="AI"  onAction="#togglePlayerTwo" toggleGroup="$playerTwoGroup"/>
                <RadioButton fx:id="p2External" text="External"  onAction="#togglePlayerTwo" toggleGroup="$playerTwoGroup"/>
            </HBox>
 
-           <Label text="Level 1 Speed (ms):" GridPane.columnIndex="1" GridPane.rowIndex="10">
+           <Label text="Level 1 Speed (ms):" GridPane.columnIndex="1" GridPane.rowIndex="9">
              <font>
                 <Font name="System Bold" size="12.0" />
              </font></Label>
-           <Slider fx:id="levelOneSpeed" majorTickUnit="100.0" max="680.0" min="200.0" minorTickCount="0" onMouseReleased="#onLevelOneSpeedChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="10" />
-           <Label fx:id="levelOneSpeedValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="10" />
+           <Slider fx:id="levelOneSpeed" majorTickUnit="100.0" max="680.0" min="200.0" minorTickCount="0" onMouseReleased="#onLevelOneSpeedChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="9" />
+           <Label fx:id="levelOneSpeedValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="9" />
 
-           <Label text="Level 10 Speed (ms):" GridPane.columnIndex="1" GridPane.rowIndex="11">
+           <Label text="Level 10 Speed (ms):" GridPane.columnIndex="1" GridPane.rowIndex="10">
              <font>
                 <Font name="System Bold" size="12.0" />
              </font></Label>
-           <Slider fx:id="levelTenSpeed" majorTickUnit="50.0" max="400.0" min="50.0" minorTickCount="0" onMouseReleased="#onLevelTenSpeedChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="11" />
-           <Label fx:id="levelTenSpeedValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="11" />
+           <Slider fx:id="levelTenSpeed" majorTickUnit="50.0" max="400.0" min="50.0" minorTickCount="0" onMouseReleased="#onLevelTenSpeedChanged" showTickLabels="true" showTickMarks="true" GridPane.columnIndex="2" GridPane.rowIndex="10" />
+           <Label fx:id="levelTenSpeedValue" text="0" GridPane.columnIndex="3" GridPane.rowIndex="10" />
+
+           <Label text="Ghost Effect (On|Off):" GridPane.columnIndex="1" GridPane.rowIndex="11">
+               <font>
+                   <Font name="System Bold" size="12.0" />
+               </font></Label>
+           <CheckBox fx:id="chkBoxshowGhostPiece" onAction="#onGhostPieceToggle" GridPane.columnIndex="2" GridPane.rowIndex="11" />
+           <Label fx:id="showGhostPiece" text="Off" GridPane.columnIndex="3" GridPane.rowIndex="11" />
 
        </children>
     </GridPane>

@@ -42,7 +42,32 @@ public class GameCanvas extends Canvas {
 
         drawGridLines(board, gc);
         drawGameFrame(board, gc);
+
+        if(AppContext.getConfig().showGhostPiece()) {
+            drawGhostPieceFrame(game, gc);
+        }
+
         drawCurrentPieceFrame(game, gc);
+    }
+
+    /// Draw a translucent preview of where the current piece would land if hard-dropped
+    ///
+    /// @param game The current game object for which to draw
+    /// @param gc   The brush to use for drawing the blocks
+    private void drawGhostPieceFrame(Game game, GraphicsContext gc) {
+        TetronimoShape piece = game.getCurrentPiece();
+        if (piece == null) return;
+
+        Board board = game.getBoard();
+        int ghostY = board.dropDistance(piece, game.getPieceX(), game.getPieceY());
+        int[][] blocks = piece.getBlocks();
+        for (int row = 0; row < blocks.length; row++) {
+            for (int column = 0; column < blocks[row].length; column++) {
+                if (blocks[row][column] != 0) {
+                    drawGhostBlock(gc, ghostY + row, game.getPieceX() + column, PieceColors.toFxColor(piece.getColor()));
+                }
+            }
+        }
     }
 
     /// Draw the current playing piece for this frame of the game
@@ -109,6 +134,25 @@ public class GameCanvas extends Canvas {
         gc.fillRoundRect(x + 1, y + 1, size, size * 0.4, 6, 6);
 
         gc.setStroke(color.darker());
+        gc.setLineWidth(1);
+        gc.strokeRoundRect(x + 1, y + 1, size, size, 6, 6);
+    }
+
+    /// Draw a translucent ghost block into the given row and column with the nominated colour
+    ///
+    /// @param gc    The brush to use for drawing the block
+    /// @param row   The row to place the block
+    /// @param col   The column to place the block
+    /// @param color The colour to draw the block
+    private void drawGhostBlock(GraphicsContext gc, int row, int col, Color color) {
+        double x = col * TILE_SIZE;
+        double y = row * TILE_SIZE;
+        double size = TILE_SIZE - 2;
+
+        gc.setFill(color.deriveColor(0, 1, 1, 0.25));
+        gc.fillRoundRect(x + 1, y + 1, size, size, 6, 6);
+
+        gc.setStroke(color);
         gc.setLineWidth(1);
         gc.strokeRoundRect(x + 1, y + 1, size, size, 6, 6);
     }

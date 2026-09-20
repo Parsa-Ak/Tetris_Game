@@ -23,6 +23,7 @@ import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -127,6 +128,8 @@ public class TetrisController {
 
     @FXML
     private HBox playerTwoPanel;
+
+    @FXML boolean showGhostPiece;
 
     /// Pairs a [PlayerRuntime] (tick/AI logic) with this player's UI elements, so
     /// both single- and two-player mode can share the same render logic instead of
