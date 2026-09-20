@@ -99,6 +99,12 @@ public class TetrisController {
     private Label levelLabelTwo;
 
     @FXML
+    private Label startLevelLabelOne;
+
+    @FXML
+    private Label startLevelLabelTwo;
+
+    @FXML
     private Label linesLabelOne;
 
     @FXML
@@ -134,12 +140,13 @@ public class TetrisController {
         final Label statusLabel;
         final Label typeLabel;
         final Label levelLabel;
+        final Label startLevelLabel;
         final Label linesLabel;
         final Canvas nextCanvas;
         final String scoreName;
 
         PlayerSlot(Game game, PlayerMode mode, GameCanvas canvas, Label scoreLabel, Label statusLabel,
-                   Label typeLabel, Label levelLabel, Label linesLabel, Canvas nextCanvas, String scoreName,
+                   Label typeLabel, Label levelLabel, Label startLevelLabel, Label linesLabel, Canvas nextCanvas, String scoreName,
                    TetrisConfiguration configuration, AiPlayer.Weights aiWeights) {
             this.runtime = new PlayerRuntime(game, mode, configuration, aiWeights, "TetrisController");
             this.game = game;
@@ -149,6 +156,7 @@ public class TetrisController {
             this.statusLabel = statusLabel;
             this.typeLabel = typeLabel;
             this.levelLabel = levelLabel;
+            this.startLevelLabel = startLevelLabel;
             this.linesLabel = linesLabel;
             this.nextCanvas = nextCanvas;
             this.scoreName = scoreName;
@@ -171,7 +179,7 @@ public class TetrisController {
         PieceQueue.Lane laneTwo = twoPlayer ? sharedQueue.newLane() : null;
 
         playerOne = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), configuration.gameLevel(), laneOne),
-                configuration.playerOneMode(), canvasOne, scoreLabelOne, statusLabelOne, typeLabelOne, levelLabelOne, linesLabelOne,
+                configuration.playerOneMode(), canvasOne, scoreLabelOne, statusLabelOne, typeLabelOne, levelLabelOne, startLevelLabelOne, linesLabelOne,
                 nextPieceCanvasOne, "Player 1", configuration, AiPlayer.Weights.DEFAULT);
 
         playerTwoPanel.setVisible(twoPlayer);
@@ -181,7 +189,7 @@ public class TetrisController {
             // AI-vs-AI match doesn't just mirror the same moves on both boards, even
             // with identical pieces.
             playerTwo = new PlayerSlot(new Game(configuration.fieldWidth(), configuration.fieldHeight(), configuration.gameLevel(), laneTwo),
-                    configuration.playerTwoMode(), canvasTwo, scoreLabelTwo, statusLabelTwo, typeLabelTwo, levelLabelTwo, linesLabelTwo,
+                    configuration.playerTwoMode(), canvasTwo, scoreLabelTwo, statusLabelTwo, typeLabelTwo, levelLabelTwo,startLevelLabelTwo, linesLabelTwo,
                     nextPieceCanvasTwo, "Player 2", configuration, AiPlayer.Weights.AGGRESSIVE);
         }
 
@@ -368,7 +376,8 @@ public class TetrisController {
         slot.scoreLabel.setText(String.valueOf(slot.game.getScore()));
         slot.statusLabel.setText(slot.game.isGameOver() ? "GAME OVER" : "");
         slot.typeLabel.setText(displayName(slot.mode));
-        slot.levelLabel.setText("Level " + slot.game.getCurrentLevel() + " (Start " + slot.game.getStartingLevel() + ")");
+        slot.levelLabel.setText("Level: " + slot.game.getCurrentLevel());
+        slot.startLevelLabel.setText("Start: " + slot.game.getStartingLevel());
         slot.linesLabel.setText("Lines: " + slot.game.getLinesCleared());
         renderNextPiece(slot.nextCanvas, slot.game.getNextPiece());
     }
