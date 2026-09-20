@@ -40,7 +40,7 @@ public class HighScoresController {
             }
         });
 
-        highScores.getItems().setAll(AppContext.getHighScores().HighScores);
+        highScores.getItems().setAll(AppContext.getHighScores().getRecords());
     }
 
     @FXML

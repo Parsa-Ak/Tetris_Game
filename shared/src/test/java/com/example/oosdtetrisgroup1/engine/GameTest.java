@@ -108,11 +108,21 @@ class GameTest {
         game.tick();
 
         assertEquals(200, game.getScore());
+        assertEquals(2, game.getLinesCleared());
         for (int r = 0; r < 2; r++) {
             for (int c = 0; c < 5; c++) {
                 assertEquals(Board.EMPTY_CELL, board.getCell(r, c));
             }
         }
+    }
+
+    @Test
+    void currentLevelStartsAtTheConfiguredStartingLevelUntilLinesAreCleared() {
+        Game game = new Game(10, 20, 3, new PieceQueue().newLane());
+
+        assertEquals(3, game.getStartingLevel());
+        assertEquals(3, game.getCurrentLevel());
+        assertEquals(0, game.getLinesCleared());
     }
 
     @Test

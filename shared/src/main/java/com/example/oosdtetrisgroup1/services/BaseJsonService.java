@@ -7,8 +7,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public abstract class BaseJsonService {
+    protected static final Logger LOGGER = Logger.getLogger(BaseJsonService.class.getName());
     protected static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     protected static String readJson(String fileName) {
@@ -16,18 +19,21 @@ public abstract class BaseJsonService {
             try {
                 return Files.readString(Path.of(fileName));
             } catch (IOException ex) {
-                // TODO: Logging
+                LOGGER.log(Level.WARNING, "Failed to read JSON file: " + fileName, ex);
             }
         }
         return "";
     }
 
-    protected static void writeJson(String fileName, String json) {
+    /// @return true if the file was written successfully, false otherwise
+    protected static boolean writeJson(String fileName, String json) {
         try(var writer = Files.newBufferedWriter(Path.of(fileName))) {
             writer.write(json);
+            return true;
         }
         catch(IOException ex) {
-            // TODO: Logging
+            LOGGER.log(Level.WARNING, "Failed to write JSON file: " + fileName, ex);
+            return false;
         }
     }
 }

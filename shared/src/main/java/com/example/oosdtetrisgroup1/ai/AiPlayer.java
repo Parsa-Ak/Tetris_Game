@@ -9,23 +9,42 @@ import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
  */
 public class AiPlayer {
 
-    // these are a well known heuristic for a "dumb" tetris ai
-    // called the Pierre Dellacherie / El-Tetris writeup.....
-    private static final double LINES_CLEARED_WEIGHT = 0.76;
-    private static final double BUMPINESS_WEIGHT = -0.18;
-    private static final double HOLES_WEIGHT = -0.36;
-    private static final double HEIGHT_WEIGHT = -0.51;
+    /// Scoring weights for the board-evaluation heuristic - how much the AI values
+    /// clearing lines against keeping the stack low, flat, and free of holes. Different
+    /// weights give the AI a different playing style even on an identical board/piece.
+    public record Weights(double linesCleared, double bumpiness, double holes, double height) {
+        // a well known heuristic for a "dumb" tetris ai, called the
+        // Pierre Dellacherie / El-Tetris writeup.....
+        /// Cautious play: keeps the stack low and hole-free, clears lines when convenient
+        public static final Weights DEFAULT = new Weights(0.76, -0.18, -0.36, -0.51);
+
+        /// Riskier play: chases line clears and tolerates a messier, taller stack to get them
+        public static final Weights AGGRESSIVE = new Weights(1.5, -0.18, -0.05, -0.10);
+    }
 
     private final Game game;
+    private final Weights weights;
 
     public AiPlayer(Game game) {
+        this(game, Weights.DEFAULT);
+    }
+
+    /// Create an AI player bound to a game, using the given scoring weights
+    public AiPlayer(Game game, Weights weights) {
         this.game = game;
+        this.weights = weights;
     }
 
     /// Create an AI player not bound to any local game, for use by a server that
     /// only ever computes moves from a supplied board/piece
     public AiPlayer() {
+        this(Weights.DEFAULT);
+    }
+
+    /// Create an AI player not bound to any local game, using the given scoring weights
+    public AiPlayer(Weights weights) {
         this.game = null;
+        this.weights = weights;
     }
 
     /// Get the best move for this piece
@@ -89,10 +108,10 @@ public class AiPlayer {
     /// @param linesCleared Total lines cleared for the move
     /// @return A weighted value for the current move made
     private double score(Board board, int linesCleared) {
-        return HEIGHT_WEIGHT * aggregateHeight(board)
-                + LINES_CLEARED_WEIGHT * linesCleared
-                + HOLES_WEIGHT * holes(board)
-                + BUMPINESS_WEIGHT * bumpiness(board);
+        return weights.height() * aggregateHeight(board)
+                + weights.linesCleared() * linesCleared
+                + weights.holes() * holes(board)
+                + weights.bumpiness() * bumpiness(board);
     }
 
     /// Calculate the height of every column into a single number

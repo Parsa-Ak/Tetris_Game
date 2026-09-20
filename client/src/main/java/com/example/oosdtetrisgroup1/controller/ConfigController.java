@@ -46,10 +46,10 @@ public class ConfigController {
     private ToggleGroup playerTwoGroup;
 
     @FXML
-    private TetrisConfiguration Config;
+    private TetrisConfiguration config;
 
     public ConfigController() {
-        Config = AppContext.getConfig();
+        config = AppContext.getConfig();
     }
 
     private PlayerMode playerOneMode = PlayerMode.HUMAN;
@@ -59,17 +59,17 @@ public class ConfigController {
      * Setup the view and display the current configuration settings
      */
     public void initialize() {
-        UpdateLabelValues();
-        fieldWidth.setValue(Config.fieldWidth());
-        fieldHeight.setValue(Config.fieldHeight());
-        gameLevel.setValue(Config.gameLevel());
-        music.selectedProperty().setValue(Config.enableMusic());
-        soundEffect.selectedProperty().setValue(Config.enableSoundEffects());
-        extendedMode.selectedProperty().setValue(Config.extendedMode());
-        playerOneMode = Config.playerOneMode();
-        playerTwoMode = Config.playerTwoMode();
-        this.onSetPlayerMode(this.p1Human, this.p1Ai, p1External, Config.playerOneMode());
-        this.onSetPlayerMode(this.p2Human, this.p2Ai, p2External, Config.playerTwoMode());
+        updateLabelValues();
+        fieldWidth.setValue(config.fieldWidth());
+        fieldHeight.setValue(config.fieldHeight());
+        gameLevel.setValue(config.gameLevel());
+        music.selectedProperty().setValue(config.enableMusic());
+        soundEffect.selectedProperty().setValue(config.enableSoundEffects());
+        extendedMode.selectedProperty().setValue(config.extendedMode());
+        playerOneMode = config.playerOneMode();
+        playerTwoMode = config.playerTwoMode();
+        this.onSetPlayerMode(this.p1Human, this.p1Ai, p1External, config.playerOneMode());
+        this.onSetPlayerMode(this.p2Human, this.p2Ai, p2External, config.playerTwoMode());
         this.enablePlayerTwoOptions();
     }
 
@@ -80,67 +80,66 @@ public class ConfigController {
     }
 
     private void saveConfiguration() {
-        new ConfigSaveService().write(Config, Constants.CONFIG_FILE);
+        if (!new ConfigSaveService().write(config, Constants.CONFIG_FILE)) {
+            SceneManager.showError("Could not save the configuration file. Your settings may not persist.");
+        }
     }
 
     /**
      * Update the config with new values
      */
-    private void SetConfig() {
-        AppContext.setConfig(new TetrisConfiguration(
-                (int) fieldWidth.getValue(),
-                (int) fieldHeight.getValue(),
-                (int) gameLevel.getValue(),
-                music.isSelected(),
-                soundEffect.isSelected(),
-                extendedMode.isSelected(),
-                playerOneMode,
-                playerTwoMode,
-                this.Config.aiServerHost(),
-                this.Config.aiServerPort()
-        ));
-        this.Config = AppContext.getConfig();
-        this.UpdateLabelValues();
+    private void setConfig() {
+        AppContext.setConfig(config
+                .withFieldWidth((int) fieldWidth.getValue())
+                .withFieldHeight((int) fieldHeight.getValue())
+                .withGameLevel((int) gameLevel.getValue())
+                .withMusic(music.isSelected())
+                .withSoundEffects(soundEffect.isSelected())
+                .withExtendedMode(extendedMode.isSelected())
+                .withPlayerOneMode(playerOneMode)
+                .withPlayerTwoMode(playerTwoMode));
+        this.config = AppContext.getConfig();
+        this.updateLabelValues();
     }
 
     /**
      * Update the labels in the view to match the current configuration
      */
-    private void UpdateLabelValues() {
-        fieldWidthValue.textProperty().setValue(String.valueOf(Config.fieldWidth()));
-        fieldHeightValue.textProperty().setValue(String.valueOf(Config.fieldHeight()));
-        gameLevelValue.textProperty().setValue(String.valueOf(Config.gameLevel()));
-        musicValue.textProperty().setValue(Config.enableMusic() ? "On" : "Off");
-        soundEffectValue.textProperty().setValue(Config.enableSoundEffects() ? "On" : "Off");
-        extendedModeValue.textProperty().setValue(Config.extendedMode() ? "On" : "Off");
+    private void updateLabelValues() {
+        fieldWidthValue.textProperty().setValue(String.valueOf(config.fieldWidth()));
+        fieldHeightValue.textProperty().setValue(String.valueOf(config.fieldHeight()));
+        gameLevelValue.textProperty().setValue(String.valueOf(config.gameLevel()));
+        musicValue.textProperty().setValue(config.enableMusic() ? "On" : "Off");
+        soundEffectValue.textProperty().setValue(config.enableSoundEffects() ? "On" : "Off");
+        extendedModeValue.textProperty().setValue(config.extendedMode() ? "On" : "Off");
     }
 
     public void onFieldWidthChanged(MouseEvent mouseEvent) {
-        this.SetConfig();
+        this.setConfig();
     }
 
     public void onFieldHeightChanged(MouseEvent mouseEvent) {
-        this.SetConfig();
+        this.setConfig();
     }
 
     public void onGameLevelChanged(MouseEvent mouseEvent) {
-        this.SetConfig();
+        this.setConfig();
     }
 
     public void onMusicToggle(ActionEvent actionEvent) {
-        this.SetConfig();
+        this.setConfig();
     }
 
     public void onSoundToggle(ActionEvent actionEvent) {
-        this.SetConfig();
+        this.setConfig();
     }
 
     public void onAiToggle(ActionEvent actionEvent) {
-        this.SetConfig();
+        this.setConfig();
     }
 
     public void onExtendedModeToggle(ActionEvent actionEvent) {
-        this.SetConfig();
+        this.setConfig();
         this.enablePlayerTwoOptions();
     }
 
@@ -153,12 +152,12 @@ public class ConfigController {
 
     public void togglePlayerOne(ActionEvent actionEvent) {
         playerOneMode = onGetPlayerMode(p1Human, p1Ai, p1External);
-        this.SetConfig();
+        this.setConfig();
     }
 
     public void togglePlayerTwo(ActionEvent actionEvent) {
         playerTwoMode = onGetPlayerMode(p2Human, p2Ai, p2External);
-        this.SetConfig();
+        this.setConfig();
     }
 
     private PlayerMode onGetPlayerMode(RadioButton isHuman, RadioButton isAi, RadioButton isExternal) {

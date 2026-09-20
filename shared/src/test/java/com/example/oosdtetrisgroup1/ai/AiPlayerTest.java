@@ -9,10 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class AiPlayerTest {
 
@@ -100,6 +97,34 @@ class AiPlayerTest {
         game.movePiece(move);
 
         assertEquals(holesBefore, countHoles(board));
+    }
+
+    @Test
+    void differentWeightsChooseDifferentMovesOnTheSameBoardAndPiece() {
+        // A board with a genuine trade-off for the O piece: x=1 lands low and clean,
+        // x=4 lands higher on a ledge and buries a cell. DEFAULT (holes/height-averse)
+        // picks the safe spot; AGGRESSIVE (much less holes/height-averse) risks the ledge.
+        int E = Board.EMPTY_CELL;
+        int[][] data = {
+                {E, E, E, E, E, E},
+                {E, E, E, E, E, E},
+                {E, E, E, E, E, E},
+                {E, E, E, E, E, E},
+                {E, E, E, E, E, E},
+                {1, E, E, 1, E, E},
+                {1, 1, 1, 1, E, E},
+                {1, 1, E, E, E, E},
+                {1, 1, E, 1, E, E},
+                {E, 1, 1, 1, 1, E},
+        };
+        Game game = gameWithPiece(TetronimoType.O, 6, 10);
+        BoardTestSupport.loadState(game.getBoard(), data);
+
+        Move defaultMove = new AiPlayer(game, AiPlayer.Weights.DEFAULT).getBestMove();
+        Move aggressiveMove = new AiPlayer(game, AiPlayer.Weights.AGGRESSIVE).getBestMove();
+
+        assertEquals(1, defaultMove.targetx());
+        assertEquals(4, aggressiveMove.targetx());
     }
 
     // Mirrors AiPlayer's private holes() heuristic, using only Board's public API.

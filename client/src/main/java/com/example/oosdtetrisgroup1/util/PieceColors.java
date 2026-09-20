@@ -2,6 +2,7 @@ package com.example.oosdtetrisgroup1.util;
 
 import com.example.oosdtetrisgroup1.enums.PieceColor;
 import com.example.oosdtetrisgroup1.enums.TetronimoType;
+import com.example.oosdtetrisgroup1.model.*;
 import javafx.scene.paint.Color;
 
 /**
@@ -30,6 +31,14 @@ public final class PieceColors {
         if (cellVal < 0 || cellVal >= types.length) {
             return Color.WHITE;
         }
-        return toFxColor(TetronimoFactory.generate(types[cellVal]).getColor());
+        return toFxColor(switch (types[cellVal]) {
+            case I -> IShape.DefaultColor;
+            case J -> JShape.DefaultColor;
+            case L -> LShape.DefaultColor;
+            case O -> OShape.DefaultColor;
+            case S -> SShape.DefaultColor;
+            case T -> TShape.DefaultColor;
+            case Z -> ZShape.DefaultColor;
+        });
     }
 }

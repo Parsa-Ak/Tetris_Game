@@ -56,7 +56,7 @@ public class AiServer {
     private MoveResponse handleRequest(String line) {
         try {
             MoveRequest request = gson.fromJson(line, MoveRequest.class);
-            Board board = new Board(request.boardHeight(), request.boardWidth(), request.grid());
+            Board board = new Board(request.boardWidth(), request.boardHeight(), request.grid());
             PieceSnapshot piece = new PieceSnapshot(request.pieceType(), request.pieceColor(), request.pieceBlocks());
 
             Move move = new AiPlayer().getBestMove(board, piece);
