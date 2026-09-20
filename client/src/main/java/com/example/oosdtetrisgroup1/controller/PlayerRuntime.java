@@ -15,17 +15,17 @@ import java.io.IOException;
 
 /// Runs one player's game loop: ticking at the cadence appropriate for its
 /// [PlayerMode], steering the piece via AI (local or remote) when it isn't human
-/// controlled, and playing the matching sound effects. Shared by [TetrisController]
-/// (one runtime) and [TwoPlayerTetrisController] (one runtime per player), so the
-/// tick/AI/audio logic isn't duplicated between the single- and two-player screens.
+/// controlled, and playing the matching sound effects. [TetrisController] creates one
+/// runtime per player (one in single-player mode, two in two-player mode), so the
+/// tick/AI/audio logic isn't duplicated between them.
 public final class PlayerRuntime {
-
-    private static final long NORMAL_TICK_NANOS = 500_000_000L;
-    private static final long AI_TICK_NANOS = 50_000_000L;
+    private static final int MAX_CURVE_LEVEL = 10;
     private static final long SOFT_DROP_TICK_NANOS = 50_000_000L;
 
     final Game game;
     private final PlayerMode mode;
+    private final long levelOneTickNanos;
+    private final long levelTenTickNanos;
     private AiPlayer localAi;
     private AiClient remoteAi;
     private TetronimoShape alignedPiece;
@@ -36,6 +36,8 @@ public final class PlayerRuntime {
     PlayerRuntime(Game game, PlayerMode mode, TetrisConfiguration configuration, AiPlayer.Weights aiWeights, String logTag) {
         this.game = game;
         this.mode = mode;
+        this.levelOneTickNanos = configuration.levelOneSpeed();
+        this.levelTenTickNanos = configuration.levelTenSpeed();
         this.alignedPiece = game.getCurrentPiece();
 
         if (mode == PlayerMode.AI) {
@@ -54,8 +56,13 @@ public final class PlayerRuntime {
     }
 
     private long tickInterval() {
-        if (mode != PlayerMode.HUMAN) return AI_TICK_NANOS;
-        return softDropping ? SOFT_DROP_TICK_NANOS : NORMAL_TICK_NANOS;
+        return softDropping ? SOFT_DROP_TICK_NANOS : normalTickNanos(game.getCurrentLevel());
+    }
+
+    private long normalTickNanos(int level) {
+        int clampedLevel = Math.min(Math.max(level, 1), MAX_CURVE_LEVEL);
+        long span = levelOneTickNanos - levelTenTickNanos;
+        return levelOneTickNanos - span * (clampedLevel - 1) / (MAX_CURVE_LEVEL - 1);
     }
 
     /// Advance this player by one tick if its interval has elapsed: steer the piece

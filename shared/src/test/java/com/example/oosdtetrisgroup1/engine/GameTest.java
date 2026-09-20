@@ -289,6 +289,49 @@ class GameTest {
     }
 
     @Test
+    void hardDropSendsPieceStraightToItsLandingRowAndLocksIt() {
+        Game game = gameWithPiece(TetronimoType.O, 10, 20);
+        int lockedPieceId = game.getCurrentPiece().getId();
+        int lockedX = game.getPieceX();
+
+        TickResult result = game.hardDrop();
+
+        assertTrue(result.locked());
+        assertFalse(result.moved());
+        assertEquals(lockedPieceId, game.getBoard().getCell(18, lockedX));
+        assertEquals(lockedPieceId, game.getBoard().getCell(19, lockedX));
+    }
+
+    @Test
+    void hardDropClearsCompletedLinesAndAwardsScore() {
+        Game game = gameWithPiece(TetronimoType.O, 5, 2);
+        Board board = game.getBoard();
+        TetronimoShape filler = mock(TetronimoShape.class);
+        when(filler.getBlocks()).thenReturn(new int[][]{{1, 0, 0, 1, 1}});
+        when(filler.getId()).thenReturn(TetronimoType.I.ordinal());
+        board.lockPiece(filler, 0, 0);
+        board.lockPiece(filler, 0, 1);
+
+        TickResult result = game.hardDrop();
+
+        assertEquals(2, result.linesCleared());
+        assertEquals(200, game.getScore());
+    }
+
+    @Test
+    void hardDropIsSilentNoOpWhilePaused() {
+        Game game = new Game(10, 20);
+        int spawnY = game.getPieceY();
+        game.pause();
+
+        TickResult result = game.hardDrop();
+
+        assertFalse(result.moved());
+        assertFalse(result.locked());
+        assertEquals(spawnY, game.getPieceY());
+    }
+
+    @Test
     void tickIsSilentNoOpWhilePaused() {
         Game game = new Game(10, 20);
         game.pause();

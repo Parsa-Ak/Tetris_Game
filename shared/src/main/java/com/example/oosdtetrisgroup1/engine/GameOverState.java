@@ -28,6 +28,11 @@ final class GameOverState implements GameState {
     }
 
     @Override
+    public TickResult hardDrop(Game game) {
+        return TickResult.NO_OP;
+    }
+
+    @Override
     public GameState pause() {
         return new PausedGameOverState();
     }

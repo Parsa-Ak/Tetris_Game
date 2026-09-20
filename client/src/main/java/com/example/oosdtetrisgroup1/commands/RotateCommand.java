@@ -7,7 +7,7 @@ import com.example.oosdtetrisgroup1.util.AudioEngine;
 public final class RotateCommand implements Command {
     private final Game game;
 
-    RotateCommand(Game game) {
+    public RotateCommand(Game game) {
         this.game = game;
     }
 

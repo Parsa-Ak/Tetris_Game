@@ -12,6 +12,9 @@ public class AiPlayer {
     /// Scoring weights for the board-evaluation heuristic - how much the AI values
     /// clearing lines against keeping the stack low, flat, and free of holes. Different
     /// weights give the AI a different playing style even on an identical board/piece.
+    /// Whatever profile is configured, [#getBestMove(Board,TetronimoShape)] backs off to
+    /// [#DEFAULT] once its own stack climbs past halfway up the board, so a risk-tolerant
+    /// profile digs itself out instead of topping out, then resumes once it's clear.
     public record Weights(double linesCleared, double bumpiness, double holes, double height) {
         // a well known heuristic for a "dumb" tetris ai, called the
         // Pierre Dellacherie / El-Tetris writeup.....
@@ -56,11 +59,15 @@ public class AiPlayer {
         return getBestMove(game.getBoard(), game.getCurrentPiece());
     }
 
-    /// Calculate the best move for the current piece on the current board
+    /// Calculate the best move for the current piece on the current board. If this
+    /// player's own stack has climbed past halfway up the board, scores moves with the
+    /// cautious [Weights#DEFAULT] profile instead of the configured one, regardless of
+    /// what that is - see [Weights].
     /// @param board The current board being played
     /// @param currentPiece The current piece being dropped
     /// @return The best move that could be found
     public Move getBestMove(Board board, TetronimoShape currentPiece) {
+        Weights activeWeights = stackExceedsHalfHeight(board) ? Weights.DEFAULT : weights;
         Move bestMove = null;
         var bestScore = Double.NEGATIVE_INFINITY;
         var rotatePiece = currentPiece;
@@ -73,7 +80,7 @@ public class AiPlayer {
                 Board simulated = board.copy();
                 simulated.lockPiece(rotatePiece, x, landingY);
                 int linesCleared = simulated.clearFullLines();
-                double score = score(simulated, linesCleared);
+                double score = score(simulated, linesCleared, activeWeights);
 
                 if (score > bestScore) {
                     bestScore = score;
@@ -85,6 +92,24 @@ public class AiPlayer {
         }
 
         return bestMove;
+    }
+
+    /// True once the tallest column has climbed past the halfway point of the board -
+    /// the trigger for backing off to the cautious [Weights#DEFAULT] weights regardless
+    /// of the configured profile.
+    private boolean stackExceedsHalfHeight(Board board) {
+        return maxColumnHeight(board) > board.getHeight() / 2;
+    }
+
+    /// The height of the tallest column
+    /// @param board The current board
+    /// @return The height of the tallest column, in rows
+    private int maxColumnHeight(Board board) {
+        int max = 0;
+        for (int height : columnHeights(board)) {
+            max = Math.max(max, height);
+        }
+        return max;
     }
 
     /// Find the final y position on the board
@@ -106,8 +131,9 @@ public class AiPlayer {
     /// Calculate the score for the move made
     /// @param board The current board
     /// @param linesCleared Total lines cleared for the move
+    /// @param weights The weights to score this move with
     /// @return A weighted value for the current move made
-    private double score(Board board, int linesCleared) {
+    private double score(Board board, int linesCleared, Weights weights) {
         return weights.height() * aggregateHeight(board)
                 + weights.linesCleared() * linesCleared
                 + weights.holes() * holes(board)

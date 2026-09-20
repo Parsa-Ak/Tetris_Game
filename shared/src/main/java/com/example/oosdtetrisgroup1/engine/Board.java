@@ -65,6 +65,19 @@ public class Board {
         return true;
     }
 
+    /// Compute the row the piece would land on if dropped straight down from (x, y)
+    ///
+    /// @param piece The piece to test
+    /// @param x     The x (column) position of the piece
+    /// @param y     The y (row) position to start dropping from
+    /// @return The y (row) position the piece would land on
+    public int dropDistance(TetronimoShape piece, int x, int y) {
+        while (isValidPosition(piece, x, y + 1)) {
+            y++;
+        }
+        return y;
+    }
+
     /// Lock the given piece at the specified position
     ///
     /// @param piece The piece to lock into the grid

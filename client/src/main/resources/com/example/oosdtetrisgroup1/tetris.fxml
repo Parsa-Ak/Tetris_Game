@@ -2,39 +2,65 @@
 
 <?import com.example.oosdtetrisgroup1.ui.GameCanvas?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.oosdtetrisgroup1.controller.TetrisController">
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.example.oosdtetrisgroup1.controller.TetrisController"
+           focusTraversable="true" onKeyPressed="#handleKeyPressed" onKeyReleased="#handleKeyReleased">
     <padding>
         <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
     </padding>
 
     <VBox alignment="CENTER" spacing="20.0">
         <VBox alignment="CENTER">
-            <Label styleClass="game-title" text="TETRIS" />
+            <Label fx:id="titleLabel" styleClass="game-title" text="TETRIS" />
             <HBox alignment="CENTER" spacing="20">
                 <Label styleClass="game-sounds" fx:id="lblMusic"/>
                 <Label styleClass="game-sounds" fx:id="lblSound"/>
             </HBox>
+            <Label fx:id="pauseLabel" styleClass="pause-label"/>
+            <Label fx:id="pauseHintLabel" styleClass="hint-text" wrapText="true" textAlignment="CENTER"/>
         </VBox>
 
+        <HBox alignment="TOP_CENTER" spacing="24.0">
+            <VBox alignment="TOP_CENTER" spacing="12.0" styleClass="score-panel">
+                <Label styleClass="panel-heading" text="PLAYER 1" />
+                <Label fx:id="typeLabelOne" styleClass="hint-text" />
+                <Label fx:id="scoreLabelOne" styleClass="score-value" text="0" />
+                <Label fx:id="levelLabelOne" styleClass="hint-text" />
+                <Label fx:id="startLevelLabelOne" styleClass="hint-text" />
+                <Label fx:id="linesLabelOne" styleClass="hint-text" />
+                <Label fx:id="statusLabelOne" styleClass="status-label" />
+                <Label styleClass="panel-heading" text="NEXT" />
+                <Canvas fx:id="nextPieceCanvasOne" height="80.0" width="80.0" />
+            </VBox>
 
-        <HBox alignment="CENTER" spacing="24.0">
             <StackPane styleClass="canvas-frame">
-                <GameCanvas fx:id="canvas" onKeyPressed="#handleKeyPressed" onKeyReleased="#handleKeyReleased"/>
+                <GameCanvas fx:id="canvasOne"/>
             </StackPane>
 
-            <VBox alignment="TOP_CENTER" spacing="18.0" styleClass="score-panel">
-                <Label styleClass="panel-heading" text="SCORE" />
-                <Label fx:id="scoreLabel" styleClass="score-value" text="0" />
-                <Label fx:id="statusLabel" styleClass="status-label" />
+            <HBox fx:id="playerTwoPanel" alignment="TOP_CENTER" spacing="24.0">
+                <VBox alignment="TOP_CENTER" spacing="12.0" styleClass="score-panel">
+                    <Label styleClass="panel-heading" text="PLAYER 2" />
+                    <Label fx:id="typeLabelTwo" styleClass="hint-text" />
+                    <Label fx:id="scoreLabelTwo" styleClass="score-value" text="0" />
+                    <Label fx:id="levelLabelTwo" styleClass="hint-text" />
+                    <Label fx:id="startLevelLabelTwo" styleClass="hint-text" />
+                    <Label fx:id="linesLabelTwo" styleClass="hint-text" />
+                    <Label fx:id="statusLabelTwo" styleClass="status-label" />
+                    <Label styleClass="panel-heading" text="NEXT" />
+                    <Canvas fx:id="nextPieceCanvasTwo" height="80.0" width="80.0" />
+                </VBox>
 
-                <Label fx:id="pauseLabel" styleClass="pause-label"/>
-                <Label fx:id="pauseHintLabel" styleClass="hint-text" wrapText="true" textAlignment="CENTER"/>
-            </VBox>
+                <StackPane styleClass="canvas-frame">
+                    <GameCanvas fx:id="canvasTwo"/>
+                </StackPane>
+            </HBox>
         </HBox>
 
-        <Button fx:id="cancelButton"  text="Back" onAction="#onBack"/>
+        <Button fx:id="cancelButton" text="Back" onAction="#onBack"/>
+        <Label styleClass="hint-text" fx:id="lblPlayerControls" text="Player 1: Arrow Keys, Space hard drop | Player 2: I/J/K/L | P pause, M music, S sound" />
         <Label styleClass="hint-text" text="Authors: Group 1" />
     </VBox>
 </StackPane>
