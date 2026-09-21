@@ -1,5 +1,6 @@
 package com.example.oosdtetrisgroup1;
 
+import com.example.oosdtetrisgroup1.exceptions.TetrisException;
 import com.example.oosdtetrisgroup1.services.ConfigReadService;
 import com.example.oosdtetrisgroup1.services.HighScoreReadService;
 import com.example.oosdtetrisgroup1.util.AppContext;
@@ -41,7 +42,7 @@ public class TetrisApplication extends Application {
 
     @Override
     // Allow the ability to hide the splash screen if required
-    public void start(Stage stage) {
+    public void start(Stage stage) throws TetrisException {
         setApplicationContext();
         SceneManager.init(stage);
         if (getParameters().getUnnamed().contains("--no-splash")) {
@@ -105,7 +106,11 @@ public class TetrisApplication extends Application {
         PauseTransition delay = new PauseTransition(Duration.seconds(SPLASH_SECONDS));
         delay.setOnFinished(event -> {
             splash.close();
-            showMainStage(stage);
+            try {
+                showMainStage(stage);
+            } catch (TetrisException e) {
+                throw new RuntimeException(e);
+            }
         });
         delay.play();
     }
@@ -113,7 +118,7 @@ public class TetrisApplication extends Application {
     /// Show the main screen
     ///
     /// @param stage The stage which to make visible after the scene is rendered
-    private void showMainStage(Stage stage) {
+    private void showMainStage(Stage stage) throws TetrisException {
         SceneManager.show("main.fxml", APP_TITLE);
         stage.show();
     }

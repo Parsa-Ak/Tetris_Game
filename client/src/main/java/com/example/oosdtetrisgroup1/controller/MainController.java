@@ -1,6 +1,7 @@
 package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
+import com.example.oosdtetrisgroup1.exceptions.TetrisException;
 import com.example.oosdtetrisgroup1.util.SceneManager;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -16,17 +17,17 @@ public class MainController {
     }
 
     @FXML
-    private void onPlay(ActionEvent actionEvent) {
+    private void onPlay(ActionEvent actionEvent) throws TetrisException {
         SceneManager.show("tetris.fxml", Constants.APP_TITLE);
     }
 
     @FXML
-    private void onHighScores(ActionEvent actionEvent) {
+    private void onHighScores(ActionEvent actionEvent) throws TetrisException {
         SceneManager.show("highscores.fxml", Constants.APP_TITLE);
     }
 
     @FXML
-    public void onConfig(ActionEvent actionEvent) {
+    public void onConfig(ActionEvent actionEvent) throws TetrisException {
         SceneManager.show("config.fxml", Constants.APP_TITLE);
     }
 }

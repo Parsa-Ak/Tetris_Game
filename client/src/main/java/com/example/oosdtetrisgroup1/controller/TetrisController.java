@@ -7,6 +7,7 @@ import com.example.oosdtetrisgroup1.engine.Game;
 import com.example.oosdtetrisgroup1.engine.PieceQueue;
 import com.example.oosdtetrisgroup1.enums.PlayerMode;
 import com.example.oosdtetrisgroup1.enums.SoundEvent;
+import com.example.oosdtetrisgroup1.exceptions.TetrisException;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.HighScoreRecord;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
@@ -420,7 +421,7 @@ public class TetrisController {
     }
 
     @FXML
-    private void onBack(ActionEvent actionEvent) {
+    private void onBack(ActionEvent actionEvent) throws TetrisException {
         playerOne.game.pause();
         if (twoPlayer) playerTwo.game.pause();
         AudioEngine.pause();
