@@ -1,5 +1,6 @@
 package com.example.oosdtetrisgroup1.net;
 
+import com.example.oosdtetrisgroup1.ai.AiPlayer;
 import com.example.oosdtetrisgroup1.ai.Move;
 import com.example.oosdtetrisgroup1.engine.Board;
 import com.example.oosdtetrisgroup1.exceptions.AiServerException;
@@ -53,7 +54,7 @@ public class AiClient implements AutoCloseable {
         }
     }
 
-    public Move getBestMove(Board board, TetronimoShape piece) throws TetrisException, AiServerException {
+    public Move getBestMove(Board board, TetronimoShape piece, AiPlayer.Weights weights) throws TetrisException, AiServerException {
         int[][] grid = new int[board.getHeight()][board.getWidth()];
         for (int row = 0; row < board.getHeight(); row++) {
             for (int col = 0; col < board.getWidth(); col++) {
@@ -62,7 +63,7 @@ public class AiClient implements AutoCloseable {
         }
 
         MoveRequest request = new MoveRequest(board.getWidth(), board.getHeight(), grid,
-                piece.getType(), piece.getColor(), piece.getBlocks());
+                piece.getType(), piece.getColor(), piece.getBlocks(), weights);
         out.println(gson.toJson(request));
 
         try {

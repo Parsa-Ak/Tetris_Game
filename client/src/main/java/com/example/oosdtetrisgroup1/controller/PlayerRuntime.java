@@ -30,6 +30,7 @@ public final class PlayerRuntime {
     private final long levelTenTickNanos;
     private AiPlayer localAi;
     private AiClient remoteAi;
+    private final AiPlayer.Weights aiWeights;
     private TetronimoShape alignedPiece;
     private boolean softDropping;
     private long lastTick;
@@ -38,6 +39,7 @@ public final class PlayerRuntime {
     PlayerRuntime(Game game, PlayerMode mode, TetrisConfiguration configuration, AiPlayer.Weights aiWeights, String logTag) {
         this.game = game;
         this.mode = mode;
+        this.aiWeights = aiWeights;
         this.levelOneTickNanos = configuration.levelOneSpeed();
         this.levelTenTickNanos = configuration.levelTenSpeed();
         this.alignedPiece = game.getCurrentPiece();
@@ -106,7 +108,7 @@ public final class PlayerRuntime {
     private Move getBestMove() {
         if (remoteAi != null) {
             try {
-                return remoteAi.getBestMove(game.getBoard(), game.getCurrentPiece());
+                return remoteAi.getBestMove(game.getBoard(), game.getCurrentPiece(), aiWeights);
             } catch (TetrisException e) {
                 System.out.println("Network call failed: " + e.getMessage());
                 return null;
