@@ -262,8 +262,13 @@ public class TetrisController {
         var result = slot.runtime.tick(now);
         if (result == null) return;
 
-        if (result.gameOver() && slot.game.getScore() > AppContext.getHighScores().getLowestScore()) {
-            recordHighScore(slot);
+        if (result.gameOver()) {
+            var highScores = AppContext.getHighScores();
+            if((long) highScores.getRecords().size() < 10) {
+                recordHighScore(slot);
+            } else if(slot.game.getScore() > highScores.getLowestScore()) {
+                recordHighScore(slot);
+            }
         }
 
         renderSlot(slot);
