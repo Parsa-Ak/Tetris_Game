@@ -74,7 +74,15 @@ final class PlayingState implements GameState {
     private TickResult lockCurrentPiece(Game game, Board board) {
         board.lockPiece(game.getCurrentPiece(), game.getPieceX(), game.getPieceY());
         int cleared = board.clearFullLines();
-        game.addScore(cleared * 100);
+        var delta = switch(cleared) {
+            case 0 -> 0;
+            case 1 -> 100;
+            case 2 -> 300;
+            case 3 -> 600;
+            default -> 1000;
+        };
+
+        game.addScore(delta);
         game.addLinesCleared(cleared);
         game.spawnPiece(); // may transition the game to GameOverState if there's no room to spawn
         return TickResult.locked(cleared, game.isGameOver());
