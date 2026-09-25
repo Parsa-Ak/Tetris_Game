@@ -3,6 +3,7 @@ package com.example.oosdtetrisgroup1.util;
 import com.example.oosdtetrisgroup1.TetrisApplication;
 import com.example.oosdtetrisgroup1.controller.NameEntryController;
 import com.example.oosdtetrisgroup1.controller.QuitGameController;
+import com.example.oosdtetrisgroup1.exceptions.TetrisException;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -38,7 +39,7 @@ public final class SceneManager {
     ///
     /// @param fxmlPath The FXML to load to setup the scene and it's associated controller (MVC pattern)
     /// @param title    The new title of the stage
-    public static void show(String fxmlPath, String title) {
+    public static void show(String fxmlPath, String title) throws TetrisException {
         try {
             Parent root = FXMLLoader.load(TetrisApplication.class.getResource(fxmlPath));
             Scene scene = stage.getScene();
@@ -55,7 +56,7 @@ public final class SceneManager {
             stage.sizeToScene();
             stage.centerOnScreen();
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            throw new TetrisException(e.getMessage());
         }
     }
 

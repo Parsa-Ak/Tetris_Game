@@ -59,7 +59,8 @@ public class AiServer {
             Board board = new Board(request.boardWidth(), request.boardHeight(), request.grid());
             PieceSnapshot piece = new PieceSnapshot(request.pieceType(), request.pieceColor(), request.pieceBlocks());
 
-            Move move = new AiPlayer().getBestMove(board, piece);
+            AiPlayer.Weights weights = request.weights() != null ? request.weights() : AiPlayer.Weights.DEFAULT;
+            Move move = new AiPlayer(weights).getBestMove(board, piece);
             System.out.println("[AiServer] piece=" + request.pieceType() + " -> move=" + move);
             return new MoveResponse(move, null);
         } catch (Exception e) {

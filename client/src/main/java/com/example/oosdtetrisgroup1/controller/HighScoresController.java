@@ -1,6 +1,7 @@
 package com.example.oosdtetrisgroup1.controller;
 
 import com.example.oosdtetrisgroup1.Constants;
+import com.example.oosdtetrisgroup1.exceptions.TetrisException;
 import com.example.oosdtetrisgroup1.model.HighScoreRecord;
 import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.SceneManager;
@@ -44,7 +45,7 @@ public class HighScoresController {
     }
 
     @FXML
-    public void onBack() {
+    public void onBack() throws TetrisException {
         SceneManager.show("main.fxml", Constants.APP_TITLE);
     }
 }

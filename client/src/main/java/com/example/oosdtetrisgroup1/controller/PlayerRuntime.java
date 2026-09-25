@@ -6,6 +6,8 @@ import com.example.oosdtetrisgroup1.engine.Game;
 import com.example.oosdtetrisgroup1.engine.TickResult;
 import com.example.oosdtetrisgroup1.enums.PlayerMode;
 import com.example.oosdtetrisgroup1.enums.SoundEvent;
+import com.example.oosdtetrisgroup1.exceptions.AiServerException;
+import com.example.oosdtetrisgroup1.exceptions.TetrisException;
 import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
 import com.example.oosdtetrisgroup1.net.AiClient;
@@ -28,6 +30,7 @@ public final class PlayerRuntime {
     private final long levelTenTickNanos;
     private AiPlayer localAi;
     private AiClient remoteAi;
+    private final AiPlayer.Weights aiWeights;
     private TetronimoShape alignedPiece;
     private boolean softDropping;
     private long lastTick;
@@ -36,6 +39,7 @@ public final class PlayerRuntime {
     PlayerRuntime(Game game, PlayerMode mode, TetrisConfiguration configuration, AiPlayer.Weights aiWeights, String logTag) {
         this.game = game;
         this.mode = mode;
+        this.aiWeights = aiWeights;
         this.levelOneTickNanos = configuration.levelOneSpeed();
         this.levelTenTickNanos = configuration.levelTenSpeed();
         this.alignedPiece = game.getCurrentPiece();
@@ -45,8 +49,11 @@ public final class PlayerRuntime {
         } else if (mode == PlayerMode.EXTERNAL) {
             try {
                 remoteAi = new AiClient(configuration.aiServerHost(), configuration.aiServerPort());
-            } catch (IOException e) {
+            } catch (TetrisException e) {
                 System.out.println("[" + logTag + "] could not connect to AI server: " + e.getMessage());
+            }
+            catch(AiServerException e) {
+                System.out.println("[" + logTag + "] AI server returned error: " + e.getMessage());
             }
         }
     }
@@ -101,8 +108,12 @@ public final class PlayerRuntime {
     private Move getBestMove() {
         if (remoteAi != null) {
             try {
-                return remoteAi.getBestMove(game.getBoard(), game.getCurrentPiece());
-            } catch (IOException e) {
+                return remoteAi.getBestMove(game.getBoard(), game.getCurrentPiece(), aiWeights);
+            } catch (TetrisException e) {
+                System.out.println("Network call failed: " + e.getMessage());
+                return null;
+            }
+            catch(AiServerException e) {
                 System.out.println("AI server call failed: " + e.getMessage());
                 return null;
             }
