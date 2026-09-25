@@ -8,6 +8,7 @@ import com.example.oosdtetrisgroup1.util.PieceColors;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.stage.Screen;
 
 /**
  * This is our custom canvas that we use to render the game
@@ -16,14 +17,28 @@ import javafx.scene.paint.Color;
  */
 public class GameCanvas extends Canvas {
 
-    private static final int TILE_SIZE = 30;
+    private static final int MAX_TILE_SIZE = 30;
+    private static final int MIN_TILE_SIZE = 8;
+
+    private static final int VERTICAL_CHROME = 320;
+    private static final int HORIZONTAL_CHROME_PER_PLAYER = 220;
+
+    private int tileSize = MAX_TILE_SIZE;
     private boolean isInitialised = false;
 
-    /// Setup the heigh/width of the playing field
+    /// Setup the heigh/width of the playing field, shrinking tiles so the field fits on screen
     private void initialize() {
         var config = AppContext.getConfig();
-        this.setWidth(config.fieldWidth() * TILE_SIZE);
-        this.setHeight(config.fieldHeight() * TILE_SIZE);
+        var screen = Screen.getPrimary().getVisualBounds();
+        int players = config.extendedMode() ? 2 : 1;
+
+        // ensure we can fit the game on the screen
+        int fitHeight = (int) ((screen.getHeight() - VERTICAL_CHROME) / config.fieldHeight());
+        int fitWidth = (int) ((screen.getWidth() / players - HORIZONTAL_CHROME_PER_PLAYER) / config.fieldWidth());
+        tileSize = Math.max(MIN_TILE_SIZE, Math.min(MAX_TILE_SIZE, Math.min(fitHeight, fitWidth)));
+
+        this.setWidth(config.fieldWidth() * tileSize);
+        this.setHeight(config.fieldHeight() * tileSize);
         this.isInitialised = true;
     }
 
@@ -109,10 +124,10 @@ public class GameCanvas extends Canvas {
     /// @param gc    The brush to use for drawing the blocks
     private void drawGridLines(Board board, GraphicsContext gc) {
         for (int row = 0; row <= board.getHeight(); row++) {
-            gc.strokeLine(0, row * TILE_SIZE, getWidth(), row * TILE_SIZE);
+            gc.strokeLine(0, row * tileSize, getWidth(), row * tileSize);
         }
         for (int column = 0; column <= board.getWidth(); column++) {
-            gc.strokeLine(column * TILE_SIZE, 0, column * TILE_SIZE, getHeight());
+            gc.strokeLine(column * tileSize, 0, column * tileSize, getHeight());
         }
     }
 
@@ -123,9 +138,9 @@ public class GameCanvas extends Canvas {
     /// @param col   The column to place the block
     /// @param color The colour to draw the block
     private void drawBlock(GraphicsContext gc, int row, int col, Color color) {
-        double x = col * TILE_SIZE;
-        double y = row * TILE_SIZE;
-        double size = TILE_SIZE - 2;
+        double x = col * tileSize;
+        double y = row * tileSize;
+        double size = tileSize - 2;
 
         gc.setFill(color);
         gc.fillRoundRect(x + 1, y + 1, size, size, 6, 6);
@@ -145,9 +160,9 @@ public class GameCanvas extends Canvas {
     /// @param col   The column to place the block
     /// @param color The colour to draw the block
     private void drawGhostBlock(GraphicsContext gc, int row, int col, Color color) {
-        double x = col * TILE_SIZE;
-        double y = row * TILE_SIZE;
-        double size = TILE_SIZE - 2;
+        double x = col * tileSize;
+        double y = row * tileSize;
+        double size = tileSize - 2;
 
         gc.setFill(color.deriveColor(0, 1, 1, 0.25));
         gc.fillRoundRect(x + 1, y + 1, size, size, 6, 6);
