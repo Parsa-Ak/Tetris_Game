@@ -262,7 +262,7 @@ public class TetrisController {
         var result = slot.runtime.tick(now);
         if (result == null) return;
 
-        if (result.gameOver() && slot.game.getScore() > AppContext.getHighScores().getHighestScore()) {
+        if (result.gameOver() && slot.game.getScore() > AppContext.getHighScores().getLowestScore()) {
             recordHighScore(slot);
         }
 
@@ -277,7 +277,7 @@ public class TetrisController {
         }
         if (result.gameOver()) {
             AudioEngine.playSound(SoundEvent.GAME_OVER);
-            if (slot.game.getScore() > AppContext.getHighScores().getHighestScore()) {
+            if (slot.game.getScore() > AppContext.getHighScores().getLowestScore()) {
                 recordHighScore(slot);
             }
         }
