@@ -284,15 +284,23 @@ public class TetrisController {
     }
 
     private void recordHighScore(PlayerSlot slot) {
+        var config = AppContext.getConfig().getName();
+        var mode = switch(slot.mode) {
+            case AI -> "AI";
+            case HUMAN -> "Human";
+            case EXTERNAL -> "External Player";
+        };
+        var player = config + " " + mode + (twoPlayer ? " Double" : " Single");
+
         if (twoPlayer) {
-            AppContext.getHighScores().addRecord(new HighScoreRecord(slot.scoreName, slot.game.getScore()));
+            AppContext.getHighScores().addRecord(new HighScoreRecord(slot.scoreName, slot.game.getScore(), player));
             saveHighScores();
         } else {
             // showNameEntry() opens a nested event loop (showAndWait), which JavaFX
             // forbids while an animation pulse is in progress - defer until the pulse ends.
             Platform.runLater(() -> {
                 var name = configuration.haveAiPlayer() ? "AI" : SceneManager.showNameEntry(cancelButton);
-                AppContext.getHighScores().addRecord(new HighScoreRecord(name, slot.game.getScore()));
+                AppContext.getHighScores().addRecord(new HighScoreRecord(name, slot.game.getScore(), player));
                 saveHighScores();
             });
         }
