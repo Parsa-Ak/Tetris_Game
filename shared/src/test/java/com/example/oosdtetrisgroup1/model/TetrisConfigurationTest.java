@@ -76,6 +76,18 @@ class TetrisConfigurationTest {
     }
 
     @Test
+    void otherCopiersPreserveCustomSpeeds() {
+        TetrisConfiguration updated = TetrisConfiguration.DEFAULT
+                .withLevelOneSpeed(300_000_000L)
+                .withLevelTenSpeed(100_000_000L)
+                .withFieldWidth(12)
+                .withGameLevel(5);
+
+        assertEquals(300_000_000L, updated.levelOneSpeed());
+        assertEquals(100_000_000L, updated.levelTenSpeed());
+    }
+
+    @Test
     void configurationsWithTheSameValuesAreEqual() {
         TetrisConfiguration a = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS, false);
         TetrisConfiguration b = new TetrisConfiguration(10, 20, 1, true, true, false, PlayerMode.HUMAN, PlayerMode.AI, "localhost", 5050, TickConstants.LEVEL_ONE_TICK_NANOS, TickConstants.LEVEL_TEN_TICK_NANOS, false);

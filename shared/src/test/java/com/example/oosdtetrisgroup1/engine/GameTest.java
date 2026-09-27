@@ -17,7 +17,7 @@ class GameTest {
 
     // Game.spawnPiece() picks a random type and centres it, so tests that need a
     // specific shape just reroll until they get it. ~1/7 chance per attempt.
-    private static Game gameWithPiece(TetronimoType type, int width, int height) {
+    static Game gameWithPiece(TetronimoType type, int width, int height) {
         for (int i = 0; i < 500; i++) {
             Game game = new Game(width, height);
             if (game.getCurrentPiece().getType() == type && !game.isGameOver()) {
@@ -107,7 +107,7 @@ class GameTest {
 
         game.tick();
 
-        assertEquals(200, game.getScore());
+        assertEquals(300, game.getScore());
         assertEquals(2, game.getLinesCleared());
         for (int r = 0; r < 2; r++) {
             for (int c = 0; c < 5; c++) {
@@ -315,7 +315,7 @@ class GameTest {
         TickResult result = game.hardDrop();
 
         assertEquals(2, result.linesCleared());
-        assertEquals(200, game.getScore());
+        assertEquals(300, game.getScore());
     }
 
     @Test

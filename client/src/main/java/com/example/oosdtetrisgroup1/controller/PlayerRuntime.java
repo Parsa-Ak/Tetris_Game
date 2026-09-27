@@ -1,5 +1,6 @@
 package com.example.oosdtetrisgroup1.controller;
 
+import com.example.oosdtetrisgroup1.TickConstants;
 import com.example.oosdtetrisgroup1.ai.AiPlayer;
 import com.example.oosdtetrisgroup1.ai.Move;
 import com.example.oosdtetrisgroup1.engine.Game;
@@ -43,11 +44,14 @@ public final class PlayerRuntime {
         this.game = game;
         this.mode = mode;
         this.aiWeights = aiWeights;
+          
+        // A config.json saved before the speed fields existed deserialises them as 0 (a tick every frame)
+        this.levelOneTickNanos = configuration.levelOneSpeed() > 0 ? configuration.levelOneSpeed() : TickConstants.LEVEL_ONE_TICK_NANOS;
+        this.levelTenTickNanos = configuration.levelTenSpeed() > 0 ? configuration.levelTenSpeed() : TickConstants.LEVEL_TEN_TICK_NANOS;
+      
         this.aiServerHost = configuration.aiServerHost();
         this.aiServerPort = configuration.aiServerPort();
         this.logTag = logTag;
-        this.levelOneTickNanos = configuration.levelOneSpeed();
-        this.levelTenTickNanos = configuration.levelTenSpeed();
         this.alignedPiece = game.getCurrentPiece();
 
         if (mode == PlayerMode.AI) {

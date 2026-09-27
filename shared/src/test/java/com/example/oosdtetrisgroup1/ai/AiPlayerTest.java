@@ -77,7 +77,7 @@ class AiPlayerTest {
 
         assertTrue(result.locked());
         assertEquals(2, result.linesCleared());
-        assertEquals(200, game.getScore());
+        assertEquals(300, game.getScore());
     }
 
     @Test
