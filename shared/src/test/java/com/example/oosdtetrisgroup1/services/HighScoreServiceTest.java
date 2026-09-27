@@ -45,7 +45,7 @@ public class HighScoreServiceTest {
         HighScores scores = new HighScores();
 
         for(int i = 1; i <= count; i++){
-            scores.addRecord(new HighScoreRecord("test",i*100));
+            scores.addRecord(new HighScoreRecord("test",i*100, "test config"));
         }
 
         return scores;
