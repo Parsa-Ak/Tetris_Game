@@ -5,25 +5,34 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.HBox?>
 <StackPane prefHeight="360" prefWidth="480" styleClass="menu-root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.example.oosdtetrisgroup1.controller.HighScoresController">
     <VBox alignment="CENTER" spacing="16">
         <padding>
             <Insets bottom="20" left="20" right="20" top="20" />
         </padding>
+
         <Label styleClass="splash-title" text="High Scores">
-         <font>
-            <Font name="System Bold" size="18.0" />
-         </font></Label>
+                 <font>
+                    <Font name="System Bold" size="18.0" />
+                 </font>
+            </Label>
+
 
         <TableView fx:id="highScores" prefWidth="300" prefHeight="260">
             <columns>
                 <TableColumn fx:id="rankColumn" text="Rank" prefWidth="70"/>
-                <TableColumn fx:id="nameColumn" text="Name" prefWidth="110"/>
-                <TableColumn fx:id="scoreColumn" text="Score" prefWidth="110"/>
+                <TableColumn fx:id="nameColumn" text="Name"/>
+                <TableColumn fx:id="scoreColumn" text="Score"/>
+                <TableColumn fx:id="configColumn" text="Config"/>
             </columns>
         </TableView>
 
-        <Button alignment="BOTTOM_CENTER" contentDisplay="CENTER" defaultButton="true" maxWidth="1.7976931348623157E308" text="Back" onAction="#onBack" />
+        <HBox spacing="8">
+            <Button defaultButton="true" text="Back" onAction="#onBack" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+            <Button text="Clear" onAction="#onClearHighScores" minWidth="80" prefWidth="80" maxWidth="80" />
+        </HBox>
+
     </VBox>
 </StackPane>
