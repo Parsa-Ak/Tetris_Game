@@ -115,4 +115,10 @@ public record TetrisConfiguration(
     public boolean haveAiPlayer() {
         return playerOneMode != PlayerMode.HUMAN && playerTwoMode != PlayerMode.HUMAN;
     }
+
+    /// Get the name of the current configuration
+    /// @return A string of the current configuration name
+    public String getName() {
+        return this.fieldWidth() + "x" + this.fieldHeight() + "(" + this.gameLevel + ")";
+    }
 }

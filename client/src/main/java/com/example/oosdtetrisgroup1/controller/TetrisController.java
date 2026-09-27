@@ -12,6 +12,7 @@ import com.example.oosdtetrisgroup1.interfaces.TetronimoShape;
 import com.example.oosdtetrisgroup1.model.HighScoreRecord;
 import com.example.oosdtetrisgroup1.model.TetrisConfiguration;
 import com.example.oosdtetrisgroup1.services.HighScoreSaveService;
+import com.example.oosdtetrisgroup1.services.HighScoreService;
 import com.example.oosdtetrisgroup1.ui.GameCanvas;
 import com.example.oosdtetrisgroup1.util.AppContext;
 import com.example.oosdtetrisgroup1.util.AudioEngine;
@@ -262,7 +263,7 @@ public class TetrisController {
         var result = slot.runtime.tick(now);
         if (result == null) return;
 
-        if (result.gameOver() && slot.game.getScore() > AppContext.getHighScores().getHighestScore()) {
+        if (result.gameOver() && HighScoreService.isHighScore(slot.game.getScore(), AppContext.getHighScores())) {
             recordHighScore(slot);
         }
 
@@ -277,22 +278,30 @@ public class TetrisController {
         }
         if (result.gameOver()) {
             AudioEngine.playSound(SoundEvent.GAME_OVER);
-            if (slot.game.getScore() > AppContext.getHighScores().getHighestScore()) {
+            if (HighScoreService.isHighScore(slot.game.getScore(), AppContext.getHighScores())) {
                 recordHighScore(slot);
             }
         }
     }
 
     private void recordHighScore(PlayerSlot slot) {
+        var config = AppContext.getConfig().getName();
+        var mode = switch(slot.mode) {
+            case AI -> "AI";
+            case HUMAN -> "Human";
+            case EXTERNAL -> "External Player";
+        };
+        var player = config + " " + mode + (twoPlayer ? " Double" : " Single");
+
         if (twoPlayer) {
-            AppContext.getHighScores().addRecord(new HighScoreRecord(slot.scoreName, slot.game.getScore()));
+            AppContext.getHighScores().addRecord(new HighScoreRecord(slot.scoreName, slot.game.getScore(), player));
             saveHighScores();
         } else {
             // showNameEntry() opens a nested event loop (showAndWait), which JavaFX
             // forbids while an animation pulse is in progress - defer until the pulse ends.
             Platform.runLater(() -> {
                 var name = configuration.haveAiPlayer() ? "AI" : SceneManager.showNameEntry(cancelButton);
-                AppContext.getHighScores().addRecord(new HighScoreRecord(name, slot.game.getScore()));
+                AppContext.getHighScores().addRecord(new HighScoreRecord(name, slot.game.getScore(), player));
                 saveHighScores();
             });
         }
